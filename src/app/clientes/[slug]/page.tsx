@@ -40,7 +40,11 @@ export default async function FichaCliente({ params, searchParams }: {
             <span>{c.cuentas.map((a) => REDES[a.red]).join(" · ")}</span>
           </div>
         </div>
-        <Semaforo color={c.semaforo} />
+        <div className="acciones-cab">
+          <Semaforo color={c.semaforo} />
+          <Link className="btn" href={`/clientes/${slug}/editar`}>Editar ficha</Link>
+          <Link className="btn primary" href={`/publicaciones/nueva?cliente=${slug}&volver=${encodeURIComponent(`/clientes/${slug}?tab=calendario`)}`}>+ Publicación</Link>
+        </div>
       </div>
       <nav className="tabs" aria-label="Secciones del cliente">
         {PESTANAS.map(([k, t]) => (
@@ -103,7 +107,7 @@ function Resumen(f: Ficha) {
 
 function Marca(f: Ficha) {
   const m = f.marca;
-  if (!m) return <p className="empty">Falta la identidad de marca.</p>;
+  if (!m) return <p className="empty">Falta la identidad de marca. <Link href={`/clientes/${f.cliente.slug}/editar`}>Complétala</Link>.</p>;
   return (
     <>
       <div className="grid3">
@@ -134,7 +138,7 @@ function Marca(f: Ficha) {
 
 function Briefing(f: Ficha) {
   const b = f.briefing;
-  if (!b) return <p className="empty">Falta el briefing.</p>;
+  if (!b) return <p className="empty">Falta el briefing. <Link href={`/clientes/${f.cliente.slug}/editar`}>Complétalo</Link>.</p>;
   const filas: [string, string][] = [
     ["Sector", f.cliente.sector], ["Público objetivo", b.publicoObjetivo], ["Propuesta de valor", b.propuestaValor],
     ["Competencia", b.competencia], ["Objetivos del cliente", b.objetivos], ["Restricciones", b.restricciones],
@@ -198,7 +202,7 @@ function Calendario(f: Ficha) {
         <tbody>{ps.map((p) => (
           <tr key={p.id}>
             <td className="num" style={{ whiteSpace: "nowrap" }}>{fechaCorta(p.fecha)}</td><td><span className="net">{p.red}</span></td>
-            <td>{p.titulo}</td><td>{ETAPAS[p.etapa - 1]}</td>
+            <td><Link href={`/publicaciones/${p.id}?volver=${encodeURIComponent(`/clientes/${f.cliente.slug}?tab=calendario`)}`}>{p.titulo}</Link></td><td>{ETAPAS[p.etapa - 1]}</td>
             <td><EstadoPublicacionChip estado={p.estado} fecha={p.fecha} hoy={f.hoy} /></td><td>{p.responsable ?? "—"}</td>
           </tr>
         ))}</tbody>

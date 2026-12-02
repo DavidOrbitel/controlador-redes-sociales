@@ -34,6 +34,7 @@ export function BarraLateral({ clientes, cuentasEnRojo }: Props) {
             );
           })}
         </nav>
+        <Link href="/clientes/nuevo" className="btn" style={{ marginTop: 8, width: "100%" }}>+ Nuevo cliente</Link>
       </div>
     </aside>
   );

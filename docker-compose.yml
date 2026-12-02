@@ -29,6 +29,9 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://rrss:${POSTGRES_PASSWORD}@db:5432/rrss
+      CARPETA_ARCHIVOS: /app/datos/archivos
+    volumes:
+      - archivos:/app/datos/archivos
     ports:
       - "3000:3000"
     depends_on:
@@ -36,3 +39,4 @@ services:
 
 volumes:
   datos-db:
+  archivos:

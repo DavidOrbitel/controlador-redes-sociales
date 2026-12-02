@@ -19,7 +19,7 @@ export default async function PanelGeneral() {
   const clientePorId = new Map(clientes.map((c) => [c.id, c]));
   const ordenados = [...clientes].sort((a, b) => ORDEN_SEMAFORO[a.semaforo] - ORDEN_SEMAFORO[b.semaforo]);
 
-  if (!clientes.length) return <p className="vacio">Todavía no hay clientes. Carga los datos de ejemplo con <code>npm run db:seed</code>.</p>;
+  if (!clientes.length) return <div className="vacio"><h1>Aún no hay clientes</h1><p>Da de alta el primero para empezar a controlar sus redes.</p><Link className="btn primary" href="/clientes/nuevo">+ Nuevo cliente</Link></div>;
 
   return (
     <>
@@ -29,7 +29,10 @@ export default async function PanelGeneral() {
           <h1>Panel general</h1>
           <p>{clientes.length} clientes · {cuentas.length} cuentas activas</p>
         </div>
-        <div className="legend"><Semaforo color="verde" /><Semaforo color="ambar" /><Semaforo color="rojo" /></div>
+        <div className="acciones-cab" style={{ alignItems: "center" }}>
+          <div className="legend"><Semaforo color="verde" /><Semaforo color="ambar" /><Semaforo color="rojo" /></div>
+          <Link className="btn" href="/clientes/nuevo">+ Nuevo cliente</Link>
+        </div>
       </div>
 
       <section className="kpis" aria-label="Resumen">
@@ -60,7 +63,7 @@ export default async function PanelGeneral() {
           </section>
           <section className="panel">
             <div className="panel-h"><h2>Hoy y mañana</h2><span className="eyebrow num">{proximas.length}</span></div>
-            {proximas.slice(0, 6).map((p) => <TarjetaPublicacion key={p.id} p={p} cliente={clientePorId.get(p.clienteId)!} hoy={hoy} />)}
+            {proximas.slice(0, 6).map((p) => <TarjetaPublicacion key={p.id} p={p} cliente={clientePorId.get(p.clienteId)!} hoy={hoy} volver="/" />)}
             {!proximas.length && <p className="empty">Nada programado.</p>}
             {proximas.length > 6 && <Link className="btn" style={{ textAlign: "center", textDecoration: "none" }} href="/calendario">Ver las {proximas.length} en el calendario</Link>}
           </section>

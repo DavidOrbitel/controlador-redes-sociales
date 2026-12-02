@@ -42,6 +42,7 @@ export default async function Calendario({ searchParams }: {
           <Link className="btn" href={enlaceSemana(desplazamiento - 1)} aria-label="Semana anterior">←</Link>
           <Link className="btn" href={enlaceSemana(0)}>Hoy</Link>
           <Link className="btn" href={enlaceSemana(desplazamiento + 1)} aria-label="Semana siguiente">→</Link>
+          <Link className="btn primary" href={`/publicaciones/nueva?${new URLSearchParams({ ...(q.cliente ? { cliente: q.cliente } : {}), fecha: diasEntre(hoy, lunes) > 0 ? lunes : hoy, volver: enlaceSemana(desplazamiento) })}`}>+ Nueva publicación</Link>
         </div>
       </div>
       <div className="filters">
@@ -56,7 +57,7 @@ export default async function Calendario({ searchParams }: {
             <section key={d} className={`day ${diasEntre(hoy, d) === 0 ? "today" : ""}`}>
               <div className="day-h"><small>{DIAS[i]}</small><b className="num">{Number(d.slice(8))}</b></div>
               <div className="day-b">
-                {ps.length ? ps.map((p) => <TarjetaPublicacion key={p.id} p={p} cliente={clientePorId.get(p.clienteId)!} hoy={hoy} />)
+                {ps.length ? ps.map((p) => <TarjetaPublicacion key={p.id} p={p} cliente={clientePorId.get(p.clienteId)!} hoy={hoy} volver={enlaceSemana(desplazamiento)} />)
                   : <span className="empty">Sin publicaciones</span>}
               </div>
             </section>

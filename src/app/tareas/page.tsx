@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cargarPublicaciones } from "@/lib/consultas";
 import { ESTADOS, ESTADO_TXT, ETAPAS, REDES, iniciales } from "@/lib/dominio";
 import { hoyISO, sumarDias, diasEntre, fechaCorta } from "@/lib/fechas";
@@ -36,7 +37,7 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
               <div className="task" key={p.id}>
                 <span className="logo" style={{ background: c.color, width: 32, height: 32, fontSize: ".8rem" }}>{iniciales(c.nombre)}</span>
                 <div className="t">
-                  <b>{p.titulo}</b>
+                  <b><Link href={`/publicaciones/${p.id}?volver=${encodeURIComponent(`/tareas?persona=${persona}`)}`} style={{ color: "inherit" }}>{p.titulo}</Link></b>
                   <small>{c.nombre} · {REDES[p.red]} · {fechaCorta(p.fecha)} · {ETAPAS[p.etapa - 1]}</small>
                   <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
                     <span className="steps" aria-hidden="true">{ESTADOS.map((e, i) => <i key={e} className={i <= n ? "on" : ""} />)}</span>

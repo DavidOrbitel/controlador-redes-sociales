@@ -38,5 +38,6 @@ npm run dev
 
 - `src/db/` · esquema, migraciones y datos de ejemplo
 - `src/lib/semaforo.ts` · reglas del semáforo (con pruebas)
-- `src/app/` · pantallas
+- `src/app/` · pantallas y acciones de guardado (`acciones.ts`)
+- `datos/archivos/` · archivos subidos en local (en Docker, volumen `archivos`)
 - `prototipo/` · prototipo de diseño original (HTML estático)
