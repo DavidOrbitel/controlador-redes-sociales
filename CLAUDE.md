@@ -17,6 +17,13 @@ de las redes sociales que gestionamos para cada cliente.
 - **Publicación**: cuenta, fecha prevista, estado
   (idea → redacción → diseño → revisión cliente → programada → publicada),
   responsable, copy, enlace a creatividad, enlace publicado.
+- **Identidad de marca** (por cliente): logo, colores, tipografías, tono de voz, qué sí / qué no,
+  archivos adjuntos (manual de marca en PDF, recursos).
+- **Briefing** (por cliente): sector, público objetivo, propuesta de valor, competencia,
+  objetivos del cliente, restricciones, contacto y aprobaciones.
+- **Embudo** (por cliente): etapas (descubrimiento → consideración → conversión → fidelización),
+  objetivo y KPI por etapa, qué redes y qué tipo de contenido trabajan cada etapa.
+  Cada publicación se etiqueta con su etapa del embudo para ver si el mix está equilibrado.
 - **Estrategia**: por cliente: objetivos trimestrales, pilares de contenido, tono, KPIs.
 - **Métricas** (snapshot semanal/mensual): seguidores, alcance, interacciones, engagement %.
 
@@ -24,7 +31,8 @@ de las redes sociales que gestionamos para cada cliente.
 - **Panel general**: tarjeta por cliente con semáforo por red, % del calendario cubierto,
   próximas publicaciones y alertas (retrasos, huecos, pendientes de aprobación).
 - **Calendario**: semana/mes, filtrable por cliente, red y responsable.
-- **Ficha de cliente**: estrategia, cuentas, métricas y publicaciones.
+- **Ficha de cliente** (pestañas): Resumen · Identidad de marca · Briefing · Embudo ·
+  Estrategia · Calendario · Métricas. Todo lo del cliente en un solo sitio.
 - **Mis tareas**: lo que me toca a mí hoy/esta semana.
 
 ## Reglas del semáforo (a validar)
