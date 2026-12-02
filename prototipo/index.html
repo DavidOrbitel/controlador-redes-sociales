@@ -1,0 +1,543 @@
+<title>Controlador de Redes Sociales</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: barra lateral fija con navegación + área de trabajo; en móvil la navegación pasa arriba */
+:root{
+  --bg:#f4f6f6; --surface:#ffffff; --surface-2:#eef2f2; --line:#dde4e4;
+  --fg:#16201f; --fg-2:#566463; --fg-3:#83908f;
+  --accent:#0f6e6a; --accent-soft:#dcefed; --on-accent:#ffffff;
+  --good:#0aac23; --warn:#fbb315; --crit:#dc3c3d; --serious:#f18a59;
+  --good-ink:#0b6b1c; --warn-ink:#8a5a00; --crit-ink:#b42324;
+  --good-bg:#e3f6e6; --warn-bg:#fdf1d4; --crit-bg:#fbe3e3;
+  --f1:#84b9f3; --f2:#338ced; --f3:#1b64be; --f4:#0e3d7e;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Manrope","Segoe UI",system-ui,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121817; --surface:#1a2120; --surface-2:#222b2a; --line:#2e3938;
+  --fg:#e9efee; --fg-2:#a3b1b0; --fg-3:#768584;
+  --accent:#4fc1b9; --accent-soft:#163b39; --on-accent:#0b1615;
+  --good-ink:#5fd572; --warn-ink:#fbc94f; --crit-ink:#f08a8b;
+  --good-bg:#16301b; --warn-bg:#352a10; --crit-bg:#3a1a1a;
+  --f1:#84b9f3; --f2:#519ced; --f3:#2370cd; --f4:#1757ac;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121817; --surface:#1a2120; --surface-2:#222b2a; --line:#2e3938;
+  --fg:#e9efee; --fg-2:#a3b1b0; --fg-3:#768584;
+  --accent:#4fc1b9; --accent-soft:#163b39; --on-accent:#0b1615;
+  --good-ink:#5fd572; --warn-ink:#fbc94f; --crit-ink:#f08a8b;
+  --good-bg:#16301b; --warn-bg:#352a10; --crit-bg:#3a1a1a;
+  --f1:#84b9f3; --f2:#519ced; --f3:#2370cd; --f4:#1757ac;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.5}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:1.7rem} h2{font-size:1.15rem} h3{font-size:1rem}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.brand b{font-family:var(--font-display);font-size:1.05rem}
+.brand span{color:var(--fg-3);font-size:.78rem}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;color:var(--fg-2);text-decoration:none;font-weight:600}
+.nav a:hover{background:var(--surface-2);color:var(--fg)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.nav .count{font-size:.75rem;background:var(--crit-bg);color:var(--crit-ink);border-radius:20px;padding:1px 8px}
+.side-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-3);padding:0 10px;margin-bottom:4px}
+.clients-nav a{font-weight:500}
+.sample{margin-top:auto;font-size:.75rem;color:var(--fg-3);padding:10px;border:1px dashed var(--line);border-radius:8px}
+main{padding-block:28px 48px;padding-left:max(28px, env(safe-area-inset-left,0px));padding-right:max(28px, env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;gap:24px;max-width:1320px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.head p{margin:4px 0 0;color:var(--fg-2)}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-3);font-weight:700}
+
+/* Resumen */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.kpi .v{font-family:var(--font-display);font-size:1.9rem;line-height:1.1}
+.kpi .l{color:var(--fg-2);font-size:.82rem}
+.kpi.crit{border-color:color-mix(in srgb,var(--crit) 45%,var(--line))}
+.kpi.crit .v{color:var(--crit-ink)}
+.kpi.warn .v{color:var(--warn-ink)}
+.kpi.good .v{color:var(--good-ink)}
+
+/* Semáforo */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;border-radius:20px;padding:2px 9px 2px 7px;white-space:nowrap}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.rojo{background:var(--crit-bg);color:var(--crit-ink)} .st.rojo::before{background:var(--crit)}
+.st.ambar{background:var(--warn-bg);color:var(--warn-ink)} .st.ambar::before{background:var(--warn)}
+.st.verde{background:var(--good-bg);color:var(--good-ink)} .st.verde::before{background:var(--good)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.dot.rojo{background:var(--crit)} .dot.ambar{background:var(--warn)} .dot.verde{background:var(--good)}
+
+/* Alertas */
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.alerts{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.alerts li{display:grid;grid-template-columns:4px minmax(0,1fr);gap:10px;padding:8px 6px;border-radius:6px}
+.alerts li:hover{background:var(--surface-2)}
+.alerts .bar{border-radius:2px}
+.alerts .bar.rojo{background:var(--crit)} .alerts .bar.ambar{background:var(--warn)}
+.alerts b{font-weight:700}
+.alerts small{display:block;color:var(--fg-3)}
+.alerts a{color:inherit;text-decoration:none}
+
+/* Tarjetas de cliente */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:14px;text-decoration:none;color:inherit;transition:border-color .15s, transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card-h{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:#fff;font-family:var(--font-display);font-weight:700;flex:none}
+.card-h .t{min-width:0;flex:1}
+.card-h .t b{display:block;font-size:1rem}
+.card-h .t small{color:var(--fg-3)}
+.nets{display:flex;flex-direction:column;gap:8px}
+.net-row{display:grid;grid-template-columns:30px minmax(0,1fr) 56px 10px;gap:10px;align-items:center;font-size:.82rem}
+.net{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:5px;background:var(--surface-2);color:var(--fg-2);font-size:.7rem;font-weight:800;letter-spacing:.02em}
+.cov{height:6px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.cov i{display:block;height:100%;border-radius:4px}
+.cov i.rojo{background:var(--crit)} .cov i.ambar{background:var(--warn)} .cov i.verde{background:var(--good)}
+.cov-n{color:var(--fg-2);text-align:right}
+.card-f{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px;font-size:.8rem;color:var(--fg-2)}
+.mix{display:flex;height:8px;gap:2px;border-radius:4px;overflow:hidden;width:110px}
+.mix i{display:block;height:100%}
+.f1{background:var(--f1)} .f2{background:var(--f2)} .f3{background:var(--f3)} .f4{background:var(--f4)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--fg-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* Estado de publicación */
+.ps{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:4px;white-space:nowrap;border:1px solid var(--line);color:var(--fg-2);background:var(--surface)}
+.ps.publicada{color:var(--good-ink);border-color:transparent;background:var(--good-bg)}
+.ps.programada{color:var(--accent);border-color:transparent;background:var(--accent-soft)}
+.ps.revision{color:var(--warn-ink);border-color:transparent;background:var(--warn-bg)}
+.ps.vencida{color:var(--crit-ink);border-color:transparent;background:var(--crit-bg)}
+
+/* Calendario */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters select,.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-height:260px;display:flex;flex-direction:column;min-width:0}
+.day.today{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.day-h{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.day-h b{font-family:var(--font-display);font-size:1.1rem}
+.day-h small{color:var(--fg-3);text-transform:capitalize}
+.day-b{padding:8px;display:flex;flex-direction:column;gap:6px}
+.post{border:1px solid var(--line);border-radius:8px;padding:7px 8px;display:flex;flex-direction:column;gap:5px;background:var(--surface);border-left-width:4px;font-size:.78rem}
+.post .top{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.post .who{color:var(--fg-3);font-size:.72rem}
+.post p{margin:0;font-weight:600;overflow-wrap:anywhere}
+.empty{color:var(--fg-3);font-size:.78rem;padding:6px 2px}
+
+/* Ficha */
+.client-h{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.client-h .logo{width:56px;height:56px;font-size:1.3rem;border-radius:12px}
+.client-h .meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--fg-2);font-size:.85rem;margin-top:4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;padding:10px 12px;color:var(--fg-2);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px 18px;margin:0}
+.dl dt{color:var(--fg-3);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.dl dd{margin:0}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:.75rem;color:var(--fg-2)}
+.sw i{width:84px;height:56px;border-radius:8px;border:1px solid var(--line)}
+.yesno{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.yesno ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.file{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px}
+.file .ext{font-size:.68rem;font-weight:800;background:var(--crit-bg);color:var(--crit-ink);padding:4px 6px;border-radius:4px}
+.funnel{display:flex;flex-direction:column;gap:8px;align-items:center}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 120px;gap:16px;align-items:center;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;border-left:6px solid}
+.stage h3{display:flex;gap:8px;align-items:center}
+.stage .small{color:var(--fg-2);font-size:.82rem}
+.stage .share{text-align:right}
+.stage .share b{font-family:var(--font-display);font-size:1.4rem}
+.goal{display:flex;flex-direction:column;gap:6px}
+.goal .bar{height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.goal .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.goal .row{display:flex;justify-content:space-between;gap:10px;font-size:.85rem}
+.pillars{display:flex;flex-wrap:wrap;gap:8px}
+.pill{padding:6px 12px;border-radius:20px;background:var(--surface-2);font-weight:600;font-size:.82rem}
+.metric{display:flex;flex-direction:column;gap:8px}
+.metric .big{font-family:var(--font-display);font-size:1.6rem;line-height:1}
+.delta{font-size:.78rem;font-weight:700}
+.delta.up{color:var(--good-ink)} .delta.down{color:var(--crit-ink)}
+.spark{position:relative}
+.spark svg{display:block;width:100%;height:64px;overflow:visible}
+.tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:var(--fg);color:var(--bg);font-size:.72rem;padding:3px 7px;border-radius:5px;pointer-events:none;white-space:nowrap}
+.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:.8rem;color:var(--fg-2)}
+.mrow b{display:block;color:var(--fg);font-size:1rem}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-3)}
+.tw{overflow-x:auto}
+
+/* Tareas */
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task .t b{display:block}
+.task .t small{color:var(--fg-3)}
+.steps{display:flex;gap:3px}
+.steps i{width:14px;height:4px;border-radius:2px;background:var(--surface-2)}
+.steps i.on{background:var(--accent)}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20}
+
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:column;gap:10px;border-right:0;border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+  .nav{flex-direction:row;overflow-x:auto}
+  .nav a{white-space:nowrap}
+  .clients-wrap,.sample{display:none}
+  main{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:20px 40px}
+  .week{grid-template-columns:minmax(0,1fr)}
+  .day{min-height:0}
+  .dl{grid-template-columns:minmax(0,1fr)}
+  .yesno{grid-template-columns:minmax(0,1fr)}
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .stage .share{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>Controlador RRSS</b><span>Orbitel · equipo de social media</span></div>
+    <nav class="nav" id="nav" aria-label="Secciones"></nav>
+    <div class="clients-wrap"><div class="side-label">Clientes</div><nav class="nav clients-nav" id="navClients" aria-label="Clientes"></nav></div>
+    <div class="sample">Prototipo con <b>datos de ejemplo</b>. Clientes, personas y cifras son inventados.</div>
+  </aside>
+  <main id="view"><p>Cargando…</p></main>
+</div>
+
+<script>
+// ---------- Utilidades ----------
+const HOY = new Date(2026,11,2); // miércoles 2 dic 2026
+const DAY = 864e5;
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const diff=(a,b)=>Math.round((a-b)/DAY);
+const DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
+const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fmtD=d=>DIAS[d.getDay()]+" "+d.getDate()+" "+MESES[d.getMonth()];
+const fmtN=n=>n.toLocaleString("es-ES");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+
+const REDES={IG:"Instagram",FB:"Facebook",LI:"LinkedIn",TT:"TikTok",YT:"YouTube"};
+const ESTADOS=["idea","redacción","diseño","revisión cliente","programada","publicada"];
+const ETAPAS=["Descubrimiento","Consideración","Conversión","Fidelización"];
+const EQUIPO=["Laura","Marc","Ana","Javi","Sara"];
+
+// ---------- Datos de ejemplo ----------
+const CLIENTES=[
+ {id:"hornos-lucia",nombre:"Hornos Lucía",sector:"Panadería artesana · 3 tiendas en Valencia",color:"#b4531f",resp:"Laura",
+  marca:{colores:[["Trigo","#e8c27a"],["Horno","#b4531f"],["Harina","#f7f1e6"],["Carbón","#2b2420"]],tipos:["Recoleta (titulares)","Work Sans (textos)"],
+   tono:"Cercano, cálido y de barrio. Hablamos de tú. Orgullo por el oficio y la masa madre.",
+   si:["Fotos con luz natural y manos trabajando la masa","Nombrar a las personas del obrador","Horarios de hornadas en stories"],
+   no:["Fotos de stock","Descuentos agresivos o lenguaje de “oferta”","Emojis en exceso (máx. 2 por copy)"],archivos:["Manual de marca 2026.pdf","Logos y variantes.zip"]},
+  briefing:{publico:"Familias y jóvenes profesionales de 25–55 años en Valencia ciudad que valoran el producto local.",valor:"Pan de masa madre hecho cada mañana en el barrio, sin aditivos.",
+   competencia:"Cadenas de panadería congelada y supermercados con horno propio.",objetivos:"Llenar las tiendas entre semana y lanzar los pedidos online de Navidad.",
+   restricciones:"El cliente aprueba todo contenido con precios. No mencionar a la competencia.",contacto:"Lucía Ferrer (propietaria) · aprueba en 48 h"},
+  embudo:[{obj:"Que nos conozcan en el barrio",kpi:"Alcance local",redes:["IG","TT"],tipos:"Reels del obrador, tendencias",meta:35},
+   {obj:"Que confíen en la calidad",kpi:"Guardados y comentarios",redes:["IG","FB"],tipos:"Carruseles de proceso, opiniones",meta:30},
+   {obj:"Que hagan pedido",kpi:"Pedidos web desde RRSS",redes:["IG","FB"],tipos:"Stories con enlace, novedades",meta:25},
+   {obj:"Que vuelvan y recomienden",kpi:"Menciones y UGC",redes:["IG"],tipos:"Repost de clientes, sorteos",meta:10}],
+  estrategia:{trim:"T4 2026",objetivos:[["Pedidos online desde redes",62,100,"pedidos"],["Seguidores en Instagram",8420,9000,"seguidores"],["Engagement medio en IG",4.1,5,"%"]],
+   pilares:["El obrador por dentro","Producto de temporada","Gente del barrio","Recetas con nuestro pan"]},
+  temas:["Roscón de Reyes: abrimos reservas","Así nace una hogaza de masa madre","Conoce a Pepe, 30 años en el horno","Tostada de temporada con calabaza","Horario especial del puente","Cliente del mes: la familia Soler","Panettone artesano, edición limitada","Por qué fermentamos 24 horas"],
+  cuentas:[{red:"IG",user:"@hornoslucia",freq:4,plan:4,venc:0,aprob:1,seg:8420},{red:"FB",user:"Hornos Lucía",freq:2,plan:2,venc:0,aprob:0,seg:3150},{red:"TT",user:"@hornoslucia",freq:3,plan:1,venc:1,aprob:0,seg:2210}]},
+ {id:"clinica-sonrie",nombre:"Clínica Sonríe",sector:"Clínica dental · Madrid",color:"#1f7a8c",resp:"Marc",
+  marca:{colores:[["Menta","#7fd1c7"],["Azul clínica","#1f7a8c"],["Blanco","#ffffff"],["Grafito","#2f3a40"]],tipos:["Poppins (titulares)","Inter (textos)"],
+   tono:"Profesional y tranquilizador. Explicamos sin tecnicismos y sin generar miedo.",si:["Antes/después solo con consentimiento firmado","Equipo médico con nombre y especialidad","Preguntas frecuentes en formato vídeo corto"],
+   no:["Imágenes de sangre o instrumental agresivo","Prometer resultados","Precios en publicaciones orgánicas"],archivos:["Guía de estilo Sonríe.pdf"]},
+  briefing:{publico:"Adultos de 30–60 años y padres con hijos en edad de ortodoncia, zona Chamberí.",valor:"Primera visita gratuita y financiación sin intereses.",competencia:"Franquicias dentales low-cost.",
+   objetivos:"Aumentar primeras visitas de ortodoncia invisible.",restricciones:"Normativa de publicidad sanitaria: revisión legal de cada copy.",contacto:"Dra. Elena Ruiz · aprueba en 72 h"},
+  embudo:[{obj:"Perder el miedo al dentista",kpi:"Reproducciones de vídeo",redes:["IG"],tipos:"Vídeos del equipo, curiosidades",meta:30},
+   {obj:"Entender los tratamientos",kpi:"Guardados",redes:["IG","FB"],tipos:"Carruseles explicativos",meta:35},
+   {obj:"Pedir primera visita",kpi:"Citas desde el formulario",redes:["FB"],tipos:"Testimonios, primera visita gratis",meta:25},
+   {obj:"Revisiones periódicas",kpi:"Pacientes recurrentes",redes:["FB"],tipos:"Recordatorios, consejos",meta:10}],
+  estrategia:{trim:"T4 2026",objetivos:[["Primeras visitas desde redes",38,60,"citas"],["Seguidores en Instagram",5120,5500,"seguidores"],["Engagement medio en IG",3.2,3.5,"%"]],
+   pilares:["Conoce al equipo","Mitos dentales","Ortodoncia invisible","Consejos de higiene"]},
+  temas:["¿Duele la ortodoncia invisible?","Conoce a la Dra. Ruiz","Mito: el blanqueamiento daña el esmalte","Cómo elegir cepillo para niños","Testimonio: la sonrisa de Carmen","3 hábitos que dañan tus dientes"],
+  cuentas:[{red:"IG",user:"@clinicasonrie",freq:3,plan:3,venc:0,aprob:0,seg:5120},{red:"FB",user:"Clínica Sonríe",freq:2,plan:2,venc:0,aprob:0,seg:2890}]},
+ {id:"costa-norte",nombre:"Costa Norte",sector:"Inmobiliaria · Costa de Cantabria",color:"#234a7a",resp:"Ana",
+  marca:{colores:[["Mar","#234a7a"],["Arena","#e6d8bd"],["Niebla","#dfe5ea"],["Pizarra","#33393f"]],tipos:["Playfair Display (titulares)","Lato (textos)"],
+   tono:"Sereno y aspiracional. Vendemos un estilo de vida, no metros cuadrados.",si:["Fotografía profesional y vídeo con dron","Datos claros: m², habitaciones, distancia al mar","Historias de compradores"],
+   no:["Fotos con el móvil","Mayúsculas y signos de exclamación","Publicar sin precio verificado"],archivos:["Brandbook Costa Norte.pdf","Plantillas de fichas.fig"]},
+  briefing:{publico:"Compradores de segunda residencia de Madrid y País Vasco, 40–65 años, y extranjeros.",valor:"Viviendas seleccionadas a menos de 10 minutos del mar, con gestión integral.",
+   competencia:"Portales inmobiliarios y agencias locales.",objetivos:"Captar contactos cualificados para la temporada de primavera.",restricciones:"Cada inmueble requiere autorización del propietario.",contacto:"Iñigo Salas (gerente) · aprueba en 24 h"},
+  embudo:[{obj:"Inspirar con el estilo de vida",kpi:"Alcance y reproducciones",redes:["IG","YT"],tipos:"Vídeos de la costa, rutas",meta:30},
+   {obj:"Mostrar inmuebles",kpi:"Clics a fichas",redes:["IG","FB"],tipos:"Fichas de inmueble, tours",meta:35},
+   {obj:"Generar contactos",kpi:"Formularios enviados",redes:["FB","LI"],tipos:"Anuncios, jornadas de puertas abiertas",meta:25},
+   {obj:"Referidos de compradores",kpi:"Contactos por recomendación",redes:["LI"],tipos:"Historias de compradores",meta:10}],
+  estrategia:{trim:"T4 2026",objetivos:[["Contactos cualificados",41,120,"contactos"],["Suscriptores en YouTube",980,1500,"suscriptores"],["Clics a fichas de inmueble",2300,4000,"clics"]],
+   pilares:["Vivir en la costa","Inmueble de la semana","Guías de compra","Compradores felices"]},
+  temas:["Casa con vistas en Comillas","Guía: comprar tu segunda residencia","Ruta de invierno por San Vicente","Inmueble de la semana: ático en Suances","Historia de los Müller","Tour en vídeo: villa en Liencres"],
+  cuentas:[{red:"IG",user:"@costanorte.home",freq:3,plan:1,venc:1,aprob:0,seg:4310},{red:"FB",user:"Costa Norte Inmobiliaria",freq:2,plan:1,venc:0,aprob:1,seg:6120},{red:"LI",user:"Costa Norte",freq:1,plan:0,venc:1,aprob:0,seg:870},{red:"YT",user:"Costa Norte TV",freq:1,plan:1,venc:0,aprob:0,seg:980}]},
+ {id:"fuerza-urbana",nombre:"Fuerza Urbana",sector:"Gimnasio de entrenamiento funcional · Sevilla",color:"#c23a2b",resp:"Javi",
+  marca:{colores:[["Rojo","#c23a2b"],["Negro","#151515"],["Hormigón","#9a9a96"],["Blanco","#ffffff"]],tipos:["Archivo Black (titulares)","Barlow (textos)"],
+   tono:"Directo y motivador, con humor. Sin culpabilizar el cuerpo de nadie.",si:["Socios reales entrenando","Retos semanales","Clases en directo"],
+   no:["Antes/después de pérdida de peso","Suplementos sin aval","Cuerpos “perfectos” de stock"],archivos:["Identidad FU.pdf"]},
+  briefing:{publico:"Personas de 20–45 años del centro de Sevilla que buscan entrenar en grupo.",valor:"Clases pequeñas con entrenador y comunidad.",competencia:"Cadenas low-cost 24 h.",
+   objetivos:"Llenar las clases de 7:00 y de mediodía.",restricciones:"Socios con autorización de imagen.",contacto:"Rocío Vela (directora) · aprueba en 24 h"},
+  embudo:[{obj:"Que nos vean entrenar",kpi:"Alcance",redes:["TT","IG"],tipos:"Reels de clases, retos",meta:40},
+   {obj:"Que quieran probar",kpi:"Mensajes directos",redes:["IG"],tipos:"Socios cuentan su experiencia",meta:25},
+   {obj:"Clase de prueba",kpi:"Reservas de prueba",redes:["IG"],tipos:"Promoción de clase gratis",meta:25},
+   {obj:"Comunidad",kpi:"Asistencia a eventos",redes:["IG"],tipos:"Eventos de socios",meta:10}],
+  estrategia:{trim:"T4 2026",objetivos:[["Clases de prueba reservadas",74,80,"reservas"],["Seguidores en TikTok",11800,12000,"seguidores"],["Engagement medio en IG",6.2,6,"%"]],
+   pilares:["Reto de la semana","Socios reales","Técnica en 30 segundos","Comunidad"]},
+  temas:["Reto: 100 burpees en diciembre","Técnica: peso muerto en 30 s","Socio del mes: Álvaro","Clase de 7:00, así empieza el día","Quedada solidaria de Navidad","¿Funcional o máquinas?"],
+  cuentas:[{red:"IG",user:"@fuerzaurbana",freq:5,plan:5,venc:0,aprob:0,seg:9640},{red:"TT",user:"@fuerzaurbana",freq:4,plan:4,venc:0,aprob:0,seg:11800}]},
+ {id:"vinas-del-alto",nombre:"Viñas del Alto",sector:"Bodega familiar · D.O. Ribera del Duero",color:"#6e2343",resp:"Laura",
+  marca:{colores:[["Tinto","#6e2343"],["Barrica","#8a5a3c"],["Piedra","#e9e3da"],["Tinta","#1f1a1c"]],tipos:["Cormorant (titulares)","Source Sans (textos)"],
+   tono:"Elegante y sin pretensiones. Contamos la tierra y la familia.",si:["El viñedo a lo largo del año","Maridajes sencillos","La familia Herrero"],
+   no:["Consumo excesivo o asociado a conducción","Menores en imágenes","Lenguaje elitista"],archivos:["Manual de marca Viñas del Alto.pdf","Fichas de vinos 2026.pdf"]},
+  briefing:{publico:"Aficionados al vino de 30–65 años en España y compradores de regalo navideño.",valor:"Vino de pago propio con 4 generaciones de historia.",competencia:"Grandes bodegas de la D.O.",
+   objetivos:"Vender lotes de Navidad en la tienda online y llenar las visitas de enoturismo.",restricciones:"Cumplir el código de autorregulación de bebidas alcohólicas.",contacto:"Marta Herrero · aprueba en 48 h"},
+  embudo:[{obj:"Descubrir la bodega",kpi:"Alcance",redes:["IG"],tipos:"Viñedo, paisaje, temporada",meta:30},
+   {obj:"Conocer los vinos",kpi:"Guardados",redes:["IG","FB"],tipos:"Fichas de cata, maridajes",meta:30},
+   {obj:"Comprar o reservar visita",kpi:"Ventas online y reservas",redes:["IG","FB"],tipos:"Lotes de Navidad, visitas",meta:30},
+   {obj:"Club de vino",kpi:"Socios del club",redes:["LI","FB"],tipos:"Novedades del club",meta:10}],
+  estrategia:{trim:"T4 2026",objetivos:[["Lotes de Navidad vendidos online",132,250,"lotes"],["Reservas de enoturismo",48,60,"reservas"],["Seguidores en Instagram",6900,7500,"seguidores"]],
+   pilares:["La tierra","La familia","Maridajes","Visítanos"]},
+  temas:["Lote de Navidad: Crianza + Reserva","Maridaje: cordero asado y Reserva","La poda de invierno","Cuatro generaciones de Herrero","Visitas de diciembre: últimas plazas","Cata en directo con Marta"],
+  cuentas:[{red:"IG",user:"@vinasdelalto",freq:3,plan:2,venc:0,aprob:1,seg:6900},{red:"FB",user:"Viñas del Alto",freq:2,plan:2,venc:0,aprob:0,seg:4020},{red:"LI",user:"Bodegas Viñas del Alto",freq:1,plan:1,venc:0,aprob:0,seg:1240}]},
+ {id:"asesoria-nunez",nombre:"Asesoría Núñez",sector:"Asesoría fiscal y laboral · Zaragoza",color:"#3f5d3a",resp:"Marc",
+  marca:{colores:[["Oliva","#3f5d3a"],["Papel","#f3f1ea"],["Tinta","#232323"],["Ocre","#c79a3b"]],tipos:["IBM Plex Serif (titulares)","IBM Plex Sans (textos)"],
+   tono:"Claro y útil. Traducimos la normativa a decisiones concretas.",si:["Calendario fiscal","Casos prácticos de autónomos","Plazos con fecha exacta"],
+   no:["Consejo fiscal personalizado en comentarios","Humor sobre Hacienda","Datos de clientes"],archivos:["Identidad Núñez.pdf"]},
+  briefing:{publico:"Autónomos y pymes de Aragón.",valor:"Un asesor asignado que responde en 24 h.",competencia:"Gestorías online.",objetivos:"Captar autónomos antes de la campaña de renta.",
+   restricciones:"Revisión técnica de cada contenido fiscal.",contacto:"Pedro Núñez · aprueba en 24 h"},
+  embudo:[{obj:"Ser referencia útil",kpi:"Alcance en LinkedIn",redes:["LI"],tipos:"Calendario fiscal, novedades",meta:35},
+   {obj:"Demostrar experiencia",kpi:"Guardados y compartidos",redes:["LI","FB"],tipos:"Casos prácticos",meta:35},
+   {obj:"Pedir consulta",kpi:"Consultas desde redes",redes:["LI"],tipos:"Webinars, consulta gratuita",meta:20},
+   {obj:"Fidelizar clientes",kpi:"Renovaciones",redes:["FB"],tipos:"Recordatorios de plazos",meta:10}],
+  estrategia:{trim:"T4 2026",objetivos:[["Consultas desde redes",19,30,"consultas"],["Seguidores en LinkedIn",2150,2500,"seguidores"],["Asistentes al webinar de renta",0,80,"asistentes"]],
+   pilares:["Calendario fiscal","Casos prácticos","Novedades normativas","El equipo"]},
+  temas:["Modelo 303: plazo del 4T","Caso: autónomo que factura a la UE","Novedades del IRPF 2027","Webinar: prepara tu renta","Conoce a nuestro equipo laboral"],
+  cuentas:[{red:"LI",user:"Asesoría Núñez",freq:2,plan:1,venc:0,aprob:0,seg:2150},{red:"FB",user:"Asesoría Núñez",freq:1,plan:1,venc:0,aprob:0,seg:780}]}
+];
+
+// Generar publicaciones de ejemplo coherentes con cada cuenta
+const POSTS=[]; let pid=0;
+const DISEÑO="Sara";
+CLIENTES.forEach((c,ci)=>{
+  let ti=0; const tema=()=>c.temas[(ti++)%c.temas.length];
+  const etapa=()=>{const r=rnd()*100;let a=0;for(let i=0;i<4;i++){a+=c.embudo[i].meta+(i===0?6:-2);if(r<a)return i}return 3};
+  c.cuentas.forEach(a=>{
+    a.cliente=c.id; a.id=c.id+"-"+a.red;
+    const gap=7/a.freq;
+    // pasado: 3 semanas publicadas
+    for(let k=1;k<=Math.round(a.freq*3);k++){const d=addD(HOY,-Math.ceil(k*gap));POSTS.push({id:++pid,cuenta:a.id,cliente:c.id,red:a.red,fecha:d,estado:5,titulo:tema(),etapa:etapa(),resp:k%3?c.resp:DISEÑO})}
+    // vencidas: fecha pasada sin publicar
+    for(let k=0;k<a.venc;k++){POSTS.push({id:++pid,cuenta:a.id,cliente:c.id,red:a.red,fecha:addD(HOY,-1-k),estado:2,titulo:tema(),etapa:etapa(),resp:DISEÑO})}
+    // próximos 7 días
+    for(let k=0;k<a.plan;k++){const off=Math.min(6,Math.floor(k*7/Math.max(a.plan,1)));let est=off<=1?4:(off<=3?3:2); if(k<a.aprob) est=3;
+      POSTS.push({id:++pid,cuenta:a.id,cliente:c.id,red:a.red,fecha:addD(HOY,off),estado:est,titulo:tema(),etapa:etapa(),resp:est===2?DISEÑO:c.resp})}
+    // semana siguiente: ideas y borradores
+    for(let k=0;k<a.freq;k++){POSTS.push({id:++pid,cuenta:a.id,cliente:c.id,red:a.red,fecha:addD(HOY,7+Math.floor(k*gap)),estado:k%2?0:1,titulo:tema(),etapa:etapa(),resp:c.resp})}
+    // métricas semanales (12 semanas)
+    const s=[];let v=a.seg*(.86+rnd()*.05);for(let w=0;w<12;w++){v+= (a.seg-v)/(12-w)+ (rnd()-.4)*a.seg*.004;s.push(Math.round(w===11?a.seg:v))}
+    a.serie=s; a.alcance=Math.round(a.seg*(1.4+rnd()*2.2)); a.eng=+(2+rnd()*4.5).toFixed(1); a.alcanceDelta=Math.round((rnd()-.3)*30);
+  });
+});
+
+// ---------- Cálculos ----------
+const ini=c=>c.nombre.split(" ").filter(w=>w.length>2).map(w=>w[0].toUpperCase()).slice(0,2).join("");
+const cliente=id=>CLIENTES.find(c=>c.id===id);
+const cuentas=()=>CLIENTES.flatMap(c=>c.cuentas);
+function vencida(p){return p.estado<5 && diff(p.fecha,HOY)<0}
+function estadoCuenta(a){
+  const ps=POSTS.filter(p=>p.cuenta===a.id);
+  const prox=ps.filter(p=>{const d=diff(p.fecha,HOY);return d>=0&&d<7&&p.estado>=1});
+  const venc=ps.filter(vencida);
+  const aprob48=ps.filter(p=>{const d=diff(p.fecha,HOY);return p.estado===3&&d>=0&&d<=2});
+  const cub=prox.length, pct=Math.round(cub/a.freq*100);
+  let color="verde",motivo="Al día";
+  if(venc.length||pct<50){color="rojo";motivo=venc.length?`${venc.length} publicación${venc.length>1?"es":""} vencida${venc.length>1?"s":""}`:`Solo ${cub} de ${a.freq} planificadas`}
+  else if(pct<100||aprob48.length){color="ambar";motivo=aprob48.length?"Pendiente de aprobación del cliente":`${cub} de ${a.freq} planificadas`}
+  const siguiente=ps.filter(p=>diff(p.fecha,HOY)>=0&&p.estado<5).sort((x,y)=>x.fecha-y.fecha)[0];
+  return {color,motivo,cub,pct,venc,aprob48,siguiente};
+}
+const ORDEN={rojo:0,ambar:1,verde:2};
+function estadoCliente(c){const e=c.cuentas.map(estadoCuenta);return e.reduce((m,x)=>ORDEN[x.color]<ORDEN[m]?x.color:m,"verde")}
+function mixMes(cid){const ps=POSTS.filter(p=>p.cliente===cid&&p.fecha.getMonth()===HOY.getMonth()||p.cliente===cid&&diff(p.fecha,HOY)>-30&&diff(p.fecha,HOY)<0);const n=[0,0,0,0];ps.forEach(p=>n[p.etapa]++);const t=n.reduce((a,b)=>a+b,0)||1;return n.map(x=>Math.round(x/t*100))}
+const ST_TXT={rojo:"Requiere acción",ambar:"Atención",verde:"Al día"};
+const st=c=>`<span class="st ${c}">${ST_TXT[c]}</span>`;
+function psClass(p){if(vencida(p))return"vencida";return["","","","revision","programada","publicada"][p.estado]||""}
+const psLbl=p=>vencida(p)?"Vencida · "+ESTADOS[p.estado]:ESTADOS[p.estado];
+
+// ---------- Navegación ----------
+let ruta="panel", tab="resumen", semana=0, filtros={cliente:"",red:"",resp:""}, persona="Laura";
+function nav(){
+  const nRojo=cuentas().filter(a=>estadoCuenta(a).color==="rojo").length;
+  const misVenc=POSTS.filter(p=>vencida(p)&&p.resp===persona).length;
+  const items=[["panel","Panel general",nRojo],["calendario","Calendario",0],["tareas","Mis tareas",misVenc]];
+  document.getElementById("nav").innerHTML=items.map(([k,t,n])=>`<a href="#${k}" ${ruta===k?'aria-current="page"':""}><span>${t}</span>${n?`<span class="count num">${n}</span>`:""}</a>`).join("");
+  document.getElementById("navClients").innerHTML=CLIENTES.map(c=>`<a href="#cliente-${c.id}" ${ruta==="cliente-"+c.id?'aria-current="page"':""}><span>${esc(c.nombre)}</span><span class="dot ${estadoCliente(c)}" title="${ST_TXT[estadoCliente(c)]}"></span></a>`).join("");
+}
+function render(){
+  const h=location.hash.slice(1)||"panel";
+  if(h!==ruta&&h.startsWith("cliente-"))tab="resumen";
+  ruta=h; nav();
+  const v=document.getElementById("view");
+  if(ruta==="calendario")v.innerHTML=vCalendario();
+  else if(ruta==="tareas")v.innerHTML=vTareas();
+  else if(ruta.startsWith("cliente-")&&cliente(ruta.slice(8)))v.innerHTML=vCliente(cliente(ruta.slice(8)));
+  else {ruta="panel";v.innerHTML=vPanel()}
+  bindSparks();
+}
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+
+// ---------- Vista: Panel general ----------
+function vPanel(){
+  const est=cuentas().map(a=>({a,e:estadoCuenta(a)}));
+  const n=k=>est.filter(x=>x.e.color===k).length;
+  const semanaPend=POSTS.filter(p=>{const d=diff(p.fecha,HOY);return d>=0&&d<7&&p.estado<4}).length;
+  const aprob=POSTS.filter(p=>p.estado===3&&diff(p.fecha,HOY)>=0).length;
+  const venc=POSTS.filter(vencida).length;
+  const alertas=est.filter(x=>x.e.color!=="verde").sort((x,y)=>ORDEN[x.e.color]-ORDEN[y.e.color]);
+  const proximas=POSTS.filter(p=>{const d=diff(p.fecha,HOY);return d>=0&&d<=1&&p.estado<5}).sort((a,b)=>a.fecha-b.fecha);
+  return `
+  <div class="head"><div><div class="eyebrow">${fmtD(HOY)} · semana ${semanaISO(HOY)}</div><h1>Panel general</h1><p>${CLIENTES.length} clientes · ${cuentas().length} cuentas activas</p></div>
+   <div class="legend"><span>${st("verde")}</span><span>${st("ambar")}</span><span>${st("rojo")}</span></div></div>
+  <section class="kpis" aria-label="Resumen">
+    <div class="kpi crit"><span class="v num">${n("rojo")}</span><span class="l">cuentas requieren acción</span></div>
+    <div class="kpi warn"><span class="v num">${n("ambar")}</span><span class="l">cuentas en atención</span></div>
+    <div class="kpi good"><span class="v num">${n("verde")}</span><span class="l">cuentas al día</span></div>
+    <div class="kpi"><span class="v num">${semanaPend}</span><span class="l">publicaciones por cerrar esta semana</span></div>
+    <div class="kpi"><span class="v num">${aprob}</span><span class="l">esperando aprobación del cliente</span></div>
+    <div class="kpi ${venc?"crit":""}"><span class="v num">${venc}</span><span class="l">vencidas sin publicar</span></div>
+  </section>
+  <div class="two">
+    <section class="cards" aria-label="Clientes">${CLIENTES.slice().sort((a,b)=>ORDEN[estadoCliente(a)]-ORDEN[estadoCliente(b)]).map(cardCliente).join("")}</section>
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <section class="panel"><div class="panel-h"><h2>Qué falta</h2><span class="eyebrow num">${alertas.length} avisos</span></div>
+        <ul class="alerts">${alertas.map(({a,e})=>{const c=cliente(a.cliente);return `<li><span class="bar ${e.color}"></span><a href="#cliente-${c.id}"><b>${esc(c.nombre)} · ${REDES[a.red]}</b> ${esc(e.motivo)}<small>Responsable: ${c.resp} · objetivo ${a.freq}/semana</small></a></li>`}).join("")||'<li class="empty">Todo al día.</li>'}</ul></section>
+      <section class="panel"><div class="panel-h"><h2>Hoy y mañana</h2><span class="eyebrow num">${proximas.length}</span></div>
+        ${proximas.slice(0,6).map(p=>postMini(p,true)).join("")||'<p class="empty">Nada programado.</p>'}${proximas.length>6?`<a class="btn" style="text-align:center;text-decoration:none" href="#calendario">Ver las ${proximas.length} en el calendario</a>`:""}</section>
+    </div>
+  </div>
+  <div class="legend" aria-label="Etapas del embudo"><b style="color:var(--fg)">Mix del embudo (30 días):</b>${ETAPAS.map((e,i)=>`<span><i class="f${i+1}"></i>${e}</span>`).join("")}</div>`;
+}
+function semanaISO(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/DAY+1)/7)}
+function cardCliente(c){
+  const e=estadoCliente(c), mix=mixMes(c.id);
+  return `<a class="card" href="#cliente-${c.id}">
+    <div class="card-h"><span class="logo" style="background:${c.color}">${ini(c)}</span>
+      <div class="t"><b>${esc(c.nombre)}</b><small>${esc(c.sector.split(" · ")[0])} · ${c.resp}</small></div>${st(e)}</div>
+    <div class="nets">${c.cuentas.map(a=>{const x=estadoCuenta(a);return `<div class="net-row" title="${REDES[a.red]}: ${esc(x.motivo)}"><span class="net">${a.red}</span>
+      <span class="cov" aria-hidden="true"><i class="${x.color}" style="width:${Math.min(100,x.pct)}%"></i></span><span class="cov-n num">${x.cub}/${a.freq} sem</span><span class="dot ${x.color}"></span></div>`}).join("")}</div>
+    <div class="card-f"><span>Embudo</span><span class="mix" title="${ETAPAS.map((t,i)=>t+" "+mix[i]+"%").join(" · ")}">${mix.map((m,i)=>m?`<i class="f${i+1}" style="width:${m}%"></i>`:"").join("")}</span></div>
+  </a>`;
+}
+function postMini(p,showClient){const c=cliente(p.cliente);
+  return `<div class="post" style="border-left-color:${c.color}"><div class="top"><span class="net">${p.red}</span><span class="ps ${psClass(p)}">${psLbl(p)}</span></div>
+   <p>${esc(p.titulo)}</p><span class="who">${showClient?esc(c.nombre)+" · ":""}${fmtD(p.fecha)} · ${p.resp} · ${ETAPAS[p.etapa]}</span></div>`}
+
+// ---------- Vista: Calendario ----------
+function vCalendario(){
+  const lunes=addD(HOY,-((HOY.getDay()+6)%7)+semana*7);
+  const dias=[...Array(7)].map((_,i)=>addD(lunes,i));
+  const f=p=>(!filtros.cliente||p.cliente===filtros.cliente)&&(!filtros.red||p.red===filtros.red)&&(!filtros.resp||p.resp===filtros.resp);
+  const sel=(id,lbl,opts,val)=>`<label class="sr" for="${id}" hidden>${lbl}</label><select id="${id}" onchange="filtros['${id.slice(2)}']=this.value;render()"><option value="">${lbl}</option>${opts.map(([v,t])=>`<option value="${v}" ${v===val?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  return `<div class="head"><div><div class="eyebrow">Semana ${semanaISO(lunes)}</div><h1>Calendario</h1><p>${fmtD(dias[0])} – ${fmtD(dias[6])}</p></div>
+    <div class="filters"><button class="btn" onclick="semana--;render()" aria-label="Semana anterior">←</button><button class="btn" onclick="semana=0;render()">Hoy</button><button class="btn" onclick="semana++;render()" aria-label="Semana siguiente">→</button></div></div>
+  <div class="filters">${sel("f-cliente","Todos los clientes",CLIENTES.map(c=>[c.id,c.nombre]),filtros.cliente)}${sel("f-red","Todas las redes",Object.entries(REDES),filtros.red)}${sel("f-resp","Todo el equipo",EQUIPO.map(e=>[e,e]),filtros.resp)}
+   <span class="legend" style="margin-left:auto">${["programada","revision","vencida","publicada"].map(k=>`<span class="ps ${k}">${{programada:"programada",revision:"revisión cliente",vencida:"vencida",publicada:"publicada"}[k]}</span>`).join("")}</span></div>
+  <div class="week">${dias.map(d=>{const ps=POSTS.filter(p=>iso(p.fecha)===iso(d)&&f(p));return `<section class="day ${iso(d)===iso(HOY)?"today":""}"><div class="day-h"><small>${DIAS[d.getDay()]}</small><b class="num">${d.getDate()}</b></div>
+    <div class="day-b">${ps.map(p=>postMini(p,true)).join("")||'<span class="empty">Sin publicaciones</span>'}</div></section>`}).join("")}</div>`;
+}
+
+// ---------- Vista: Ficha de cliente ----------
+const TABS=[["resumen","Resumen"],["marca","Identidad de marca"],["briefing","Briefing"],["embudo","Embudo"],["estrategia","Estrategia"],["calendario","Calendario"],["metricas","Métricas"]];
+function vCliente(c){
+  const e=estadoCliente(c);
+  return `<div class="client-h"><span class="logo" style="background:${c.color}">${ini(c)}</span>
+    <div style="flex:1;min-width:0"><div class="eyebrow">Ficha de cliente</div><h1>${esc(c.nombre)}</h1><div class="meta"><span>${esc(c.sector)}</span><span>Responsable: <b>${c.resp}</b></span><span>${c.cuentas.map(a=>REDES[a.red]).join(" · ")}</span></div></div>${st(e)}</div>
+  <div class="tabs" role="tablist">${TABS.map(([k,t])=>`<button role="tab" aria-selected="${tab===k}" onclick="tab='${k}';render()">${t}</button>`).join("")}</div>
+  ${({resumen:tResumen,marca:tMarca,briefing:tBriefing,embudo:tEmbudo,estrategia:tEstrategia,calendario:tCal,metricas:tMetricas})[tab](c)}`;
+}
+function tResumen(c){
+  return `<div class="tw panel" style="padding:4px 8px"><table><thead><tr><th>Red</th><th>Estado</th><th>Próximos 7 días</th><th>Siguiente publicación</th><th>Seguidores</th></tr></thead><tbody>
+   ${c.cuentas.map(a=>{const x=estadoCuenta(a);return `<tr><td><span class="net">${a.red}</span> ${esc(a.user)}</td><td>${st(x.color)}<br><small style="color:var(--fg-3)">${esc(x.motivo)}</small></td>
+   <td class="num">${x.cub} de ${a.freq}</td><td>${x.siguiente?esc(x.siguiente.titulo)+"<br><small style='color:var(--fg-3)'>"+fmtD(x.siguiente.fecha)+" · "+ESTADOS[x.siguiente.estado]+"</small>":"—"}</td><td class="num">${fmtN(a.seg)}</td></tr>`}).join("")}</tbody></table></div>
+  <div class="grid3">
+   <section class="panel"><h2>Objetivo del trimestre</h2>${goals(c)}</section>
+   <section class="panel"><h2>Tono de voz</h2><p style="margin:0">${esc(c.marca.tono)}</p><div class="pillars">${c.estrategia.pilares.map(p=>`<span class="pill">${esc(p)}</span>`).join("")}</div></section>
+   <section class="panel"><h2>Aprobaciones</h2><p style="margin:0">${esc(c.briefing.contacto)}</p><p style="margin:0;color:var(--fg-2)">${esc(c.briefing.restricciones)}</p></section>
+  </div>`;
+}
+function tMarca(c){const m=c.marca;
+  return `<div class="grid3"><section class="panel"><h2>Colores</h2><div class="swatches">${m.colores.map(([n,h])=>`<div class="sw"><i style="background:${h}"></i><b style="color:var(--fg)">${n}</b><span class="num">${h}</span></div>`).join("")}</div></section>
+   <section class="panel"><h2>Tipografías</h2>${m.tipos.map(t=>`<p style="margin:0;font-size:1.05rem">${esc(t)}</p>`).join("")}<h2>Tono de voz</h2><p style="margin:0">${esc(m.tono)}</p></section>
+   <section class="panel"><h2>Archivos</h2>${m.archivos.map(f=>`<div class="file"><span class="ext">${f.split(".").pop().toUpperCase()}</span><span>${esc(f)}</span></div>`).join("")}</section></div>
+   <section class="panel"><div class="yesno"><div><h2 style="color:var(--good-ink)">✓ Sí hacemos</h2><ul>${m.si.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h2 style="color:var(--crit-ink)">✕ No hacemos</h2><ul>${m.no.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></section>`}
+function tBriefing(c){const b=c.briefing;
+  return `<section class="panel"><dl class="dl"><dt>Sector</dt><dd>${esc(c.sector)}</dd><dt>Público objetivo</dt><dd>${esc(b.publico)}</dd><dt>Propuesta de valor</dt><dd>${esc(b.valor)}</dd>
+   <dt>Competencia</dt><dd>${esc(b.competencia)}</dd><dt>Objetivos del cliente</dt><dd>${esc(b.objetivos)}</dd><dt>Restricciones</dt><dd>${esc(b.restricciones)}</dd><dt>Contacto y aprobación</dt><dd>${esc(b.contacto)}</dd></dl></section>`}
+function tEmbudo(c){const mix=mixMes(c.id);
+  return `<p style="margin:0;color:var(--fg-2)">Comparamos el reparto real de publicaciones de los últimos 30 días con el reparto objetivo de cada etapa.</p>
+  <div class="funnel">${c.embudo.map((s,i)=>{const d=mix[i]-s.meta;const off=Math.abs(d)>=10;return `<div class="stage" style="border-left-color:var(--f${i+1});width:${100-i*6}%">
+   <div><div class="eyebrow">Etapa ${i+1}</div><h3>${ETAPAS[i]}</h3><div class="small">${esc(s.obj)}</div></div>
+   <div class="small"><b style="color:var(--fg)">KPI:</b> ${esc(s.kpi)}<br><b style="color:var(--fg)">Redes:</b> ${s.redes.map(r=>REDES[r]).join(", ")}<br><b style="color:var(--fg)">Contenido:</b> ${esc(s.tipos)}</div>
+   <div class="share"><b class="num">${mix[i]}%</b><div class="small num">objetivo ${s.meta}%</div>${off?`<span class="st ${d>0?"ambar":"rojo"}" style="margin-top:4px">${d>0?"Exceso":"Falta"} ${Math.abs(d)} pts</span>`:""}</div></div>`}).join("")}</div>`}
+function goals(c){return c.estrategia.objetivos.map(([n,v,m,u])=>{const p=Math.min(100,Math.round(v/m*100));return `<div class="goal"><div class="row"><span>${esc(n)}</span><b class="num">${fmtN(v)} / ${fmtN(m)} ${u==="%"?"%":""}</b></div><div class="bar" role="img" aria-label="${p}% del objetivo"><i style="width:${p}%"></i></div></div>`}).join("")}
+function tEstrategia(c){
+  return `<div class="grid3"><section class="panel"><h2>Objetivos ${c.estrategia.trim}</h2>${goals(c)}</section>
+   <section class="panel"><h2>Pilares de contenido</h2><div class="pillars">${c.estrategia.pilares.map(p=>`<span class="pill">${esc(p)}</span>`).join("")}</div>
+   <h2>Frecuencia por red</h2>${c.cuentas.map(a=>`<div class="goal row" style="display:flex;justify-content:space-between"><span><span class="net">${a.red}</span> ${REDES[a.red]}</span><b class="num">${a.freq} / semana</b></div>`).join("")}</section>
+   <section class="panel"><h2>Objetivos del cliente</h2><p style="margin:0">${esc(c.briefing.objetivos)}</p><h2>Propuesta de valor</h2><p style="margin:0">${esc(c.briefing.valor)}</p></section></div>`}
+function tCal(c){const ps=POSTS.filter(p=>p.cliente===c.id&&diff(p.fecha,HOY)>=-3).sort((a,b)=>a.fecha-b.fecha);
+  return `<div class="tw panel" style="padding:4px 8px"><table><thead><tr><th>Fecha</th><th>Red</th><th>Publicación</th><th>Etapa</th><th>Estado</th><th>Responsable</th></tr></thead><tbody>
+  ${ps.map(p=>`<tr><td class="num" style="white-space:nowrap">${fmtD(p.fecha)}</td><td><span class="net">${p.red}</span></td><td>${esc(p.titulo)}</td><td>${ETAPAS[p.etapa]}</td><td><span class="ps ${psClass(p)}">${psLbl(p)}</span></td><td>${p.resp}</td></tr>`).join("")}</tbody></table></div>`}
+function tMetricas(c){
+  return `<div class="grid3">${c.cuentas.map(a=>{const s=a.serie,d=s[11]-s[7];return `<section class="panel metric"><div class="panel-h"><h2>${REDES[a.red]}</h2><span class="net">${a.red}</span></div>
+   <div><div class="eyebrow">Seguidores</div><span class="big num">${fmtN(s[11])}</span> <span class="delta ${d>=0?"up":"down"} num">${d>=0?"▲ +":"▼ "}${fmtN(d)} en 4 semanas</span></div>
+   <div class="spark" data-serie="${s.join(",")}"></div>
+   <div class="mrow"><span>Alcance 30 días<b class="num">${fmtN(a.alcance)}</b><span class="delta ${a.alcanceDelta>=0?"up":"down"} num">${a.alcanceDelta>=0?"+":""}${a.alcanceDelta}%</span></span><span>Engagement<b class="num">${String(a.eng).replace(".",",")}%</b></span><span>Publicado 30 días<b class="num">${POSTS.filter(p=>p.cuenta===a.id&&p.estado===5&&diff(p.fecha,HOY)>-30).length}</b></span></div></section>`}).join("")}</div>
+   <p style="margin:0;color:var(--fg-3);font-size:.8rem">Seguidores por semana, últimas 12 semanas. En la versión real se cargan a mano o desde las APIs de cada red.</p>`}
+function bindSparks(){document.querySelectorAll(".spark").forEach(el=>{
+  const s=el.dataset.serie.split(",").map(Number),W=300,H=64,P=6,mn=Math.min(...s),mx=Math.max(...s),r=mx-mn||1;
+  const X=i=>P+i*(W-2*P)/(s.length-1),Y=v=>H-P-(v-mn)/r*(H-2*P);
+  const pts=s.map((v,i)=>X(i)+","+Y(v)).join(" ");
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Seguidores de ${fmtN(s[0])} a ${fmtN(s[s.length-1])}">
+   <line x1="${P}" x2="${W-P}" y1="${H-P}" y2="${H-P}" stroke="var(--line)" stroke-width="1"/>
+   <polygon points="${X(0)},${H-P} ${pts} ${X(s.length-1)},${H-P}" fill="var(--accent)" fill-opacity=".1"/>
+   <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+   <line class="cross" x1="0" x2="0" y1="${P}" y2="${H-P}" stroke="var(--fg-3)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/></svg><span class="tip" hidden></span>`;
+  const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),cr=el.querySelector(".cross");
+  el.onpointermove=ev=>{const b=svg.getBoundingClientRect();const i=Math.max(0,Math.min(s.length-1,Math.round((ev.clientX-b.left)/b.width*(s.length-1))));
+    const x=X(i);cr.setAttribute("x1",x);cr.setAttribute("x2",x);cr.setAttribute("visibility","visible");tip.hidden=false;tip.style.left=(x/W*100)+"%";tip.textContent=`Semana ${i-11===0?"actual":i-11}: ${fmtN(s[i])}`};
+  el.onpointerleave=()=>{tip.hidden=true;cr.setAttribute("visibility","hidden")};
+})}
+
+// ---------- Vista: Mis tareas ----------
+function vTareas(){
+  const mias=POSTS.filter(p=>p.resp===persona&&p.estado<5&&diff(p.fecha,HOY)<7).sort((a,b)=>a.fecha-b.fecha);
+  const g=[["Vencidas",mias.filter(vencida)],["Hoy",mias.filter(p=>diff(p.fecha,HOY)===0)],["Próximos 7 días",mias.filter(p=>diff(p.fecha,HOY)>0)]];
+  return `<div class="head"><div><div class="eyebrow">${fmtD(HOY)}</div><h1>Mis tareas</h1><p>${mias.length} publicaciones a tu cargo en los próximos 7 días</p></div>
+   <div class="filters"><label for="persona" style="color:var(--fg-2)">Ver como</label><select id="persona" onchange="persona=this.value;render()">${EQUIPO.map(e=>`<option ${e===persona?"selected":""}>${e}</option>`).join("")}</select></div></div>
+  ${g.map(([t,ps])=>`<section class="panel"><div class="panel-h"><h2>${t}</h2><span class="eyebrow num">${ps.length}</span></div>
+   ${ps.map(p=>{const c=cliente(p.cliente);return `<div class="task"><span class="logo" style="background:${c.color};width:32px;height:32px;font-size:.8rem">${ini(c)}</span>
+    <div class="t"><b>${esc(p.titulo)}</b><small>${esc(c.nombre)} · ${REDES[p.red]} · ${fmtD(p.fecha)} · ${ETAPAS[p.etapa]}</small>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span class="steps" aria-hidden="true">${ESTADOS.map((_,i)=>`<i class="${i<=p.estado?"on":""}"></i>`).join("")}</span><span class="ps ${psClass(p)}">${psLbl(p)}</span></div></div>
+    <button class="btn primary" onclick="avanzar(${p.id})">Pasar a ${ESTADOS[p.estado+1]}</button></div>`}).join("")||'<p class="empty">Nada pendiente.</p>'}</section>`).join("")}`;
+}
+function avanzar(id){const p=POSTS.find(x=>x.id===id);if(!p||p.estado>=5)return;p.estado++;if(p.estado===5&&diff(p.fecha,HOY)<0)p.fecha=HOY;render();toast(`“${p.titulo}” pasa a ${ESTADOS[p.estado]}`)}
+let tt;function toast(m){let t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+
+render();
+</script>
