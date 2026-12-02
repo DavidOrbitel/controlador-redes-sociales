@@ -7,7 +7,7 @@ Prototipo navegable con datos de ejemplo (`prototipo/index.html`). Pendiente de 
 - ✅ Next.js + PostgreSQL + Docker Compose, modelo de datos completo, migraciones y datos de ejemplo.
 - ✅ Reglas del semáforo con pruebas automáticas.
 - ✅ Panel general leyendo de la base de datos.
-- ⬜ Calendario, ficha de cliente (7 pestañas) y "Mis tareas".
+- ✅ Calendario semanal con filtros, ficha de cliente (7 pestañas) y "Mis tareas" con cambio de estado.
 - ⬜ Formularios para crear y editar clientes, cuentas y publicaciones.
 - ⬜ Login del equipo y roles (admin / gestor / diseño).
 - Modelo de datos: clientes, cuentas, publicaciones, identidad de marca, briefing, embudo, estrategia, métricas.

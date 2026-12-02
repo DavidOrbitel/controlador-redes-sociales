@@ -2,7 +2,8 @@ import Link from "next/link";
 import { cargarPanel, type ClienteVista, type PublicacionVista } from "@/lib/consultas";
 import { ETAPAS, REDES, ORDEN_SEMAFORO, iniciales } from "@/lib/dominio";
 import { diasEntre, fechaCorta, semanaISO } from "@/lib/fechas";
-import { Semaforo, EstadoPublicacionChip } from "@/components/Estado";
+import { Semaforo } from "@/components/Estado";
+import { TarjetaPublicacion } from "@/components/Publicacion";
 
 export default async function PanelGeneral() {
   const { hoy, clientes, publicaciones } = await cargarPanel();
@@ -59,7 +60,7 @@ export default async function PanelGeneral() {
           </section>
           <section className="panel">
             <div className="panel-h"><h2>Hoy y mañana</h2><span className="eyebrow num">{proximas.length}</span></div>
-            {proximas.slice(0, 6).map((p) => <TarjetaPublicacion key={p.id} p={p} c={clientePorId.get(p.clienteId)!} hoy={hoy} />)}
+            {proximas.slice(0, 6).map((p) => <TarjetaPublicacion key={p.id} p={p} cliente={clientePorId.get(p.clienteId)!} hoy={hoy} />)}
             {!proximas.length && <p className="empty">Nada programado.</p>}
             {proximas.length > 6 && <Link className="btn" style={{ textAlign: "center", textDecoration: "none" }} href="/calendario">Ver las {proximas.length} en el calendario</Link>}
           </section>
@@ -103,15 +104,5 @@ function TarjetaCliente({ c }: { c: ClienteVista }) {
         </span>
       </div>
     </Link>
-  );
-}
-
-function TarjetaPublicacion({ p, c, hoy }: { p: PublicacionVista; c: ClienteVista; hoy: string }) {
-  return (
-    <div className="post" style={{ borderLeftColor: c.color }}>
-      <div className="top"><span className="net">{p.red}</span><EstadoPublicacionChip estado={p.estado} fecha={p.fecha} hoy={hoy} /></div>
-      <p>{p.titulo}</p>
-      <span className="who">{c.nombre} · {fechaCorta(p.fecha)} · {p.responsable} · {ETAPAS[p.etapa - 1]}</span>
-    </div>
   );
 }

@@ -52,5 +52,49 @@ export async function cargarPanel(hoy = hoyISO()) {
     };
   });
 
-  return { hoy, clientes: vista, publicaciones };
+  return { hoy, clientes: vista, publicaciones, personas };
+}
+
+/** Todo lo de un cliente para su ficha. */
+export async function cargarFicha(slug: string, hoy = hoyISO()) {
+  const panel = await cargarPanel(hoy);
+  const cliente = panel.clientes.find((c) => c.slug === slug);
+  if (!cliente) return null;
+  const id = cliente.id;
+  const [marca] = await db.select().from(s.identidadesMarca).where(eq(s.identidadesMarca.clienteId, id));
+  const [briefing] = await db.select().from(s.briefings).where(eq(s.briefings.clienteId, id));
+  const [archivos, embudo, estrategias] = await Promise.all([
+    db.select().from(s.archivos).where(eq(s.archivos.clienteId, id)),
+    db.select().from(s.etapasEmbudo).where(eq(s.etapasEmbudo.clienteId, id)).orderBy(asc(s.etapasEmbudo.etapa)),
+    db.select().from(s.estrategias).where(and(eq(s.estrategias.clienteId, id), eq(s.estrategias.activa, true))),
+  ]);
+  const estrategia = estrategias[0] ?? null;
+  const objetivos = estrategia
+    ? await db.select().from(s.objetivos).where(eq(s.objetivos.estrategiaId, estrategia.id)).orderBy(asc(s.objetivos.id))
+    : [];
+  const idsCuentas = cliente.cuentas.map((c) => c.id);
+  const todasMetricas = idsCuentas.length
+    ? await db.select().from(s.metricas).where(gte(s.metricas.fecha, sumarDias(hoy, -90))).orderBy(asc(s.metricas.fecha))
+    : [];
+  const metricas = new Map(idsCuentas.map((cid) => [cid, todasMetricas.filter((m) => m.cuentaId === cid)]));
+  const publicaciones = panel.publicaciones.filter((p) => p.clienteId === id);
+  return { hoy, cliente, marca, briefing, archivos, embudo, estrategia, objetivos, metricas, publicaciones, personas: panel.personas };
+}
+
+/** Publicaciones entre dos fechas (incluidas), con su cliente. */
+export async function cargarPublicaciones(desde: string, hasta: string) {
+  const [personas, clientes, filas] = await Promise.all([
+    db.select().from(s.personas).orderBy(asc(s.personas.nombre)),
+    db.select().from(s.clientes).where(eq(s.clientes.activo, true)).orderBy(asc(s.clientes.nombre)),
+    db.select({ p: s.publicaciones, c: s.cuentas }).from(s.publicaciones)
+      .innerJoin(s.cuentas, eq(s.publicaciones.cuentaId, s.cuentas.id))
+      .where(and(gte(s.publicaciones.fecha, desde), lte(s.publicaciones.fecha, hasta)))
+      .orderBy(asc(s.publicaciones.fecha), asc(s.publicaciones.id)),
+  ]);
+  const nombre = (id: number | null) => personas.find((p) => p.id === id)?.nombre ?? null;
+  const publicaciones: PublicacionVista[] = filas.map(({ p, c }) => ({
+    id: p.id, fecha: p.fecha, estado: p.estado, titulo: p.titulo, etapa: p.etapa,
+    red: c.red as Red, cuentaId: c.id, clienteId: c.clienteId, responsable: nombre(p.responsableId),
+  }));
+  return { personas, clientes, publicaciones };
 }

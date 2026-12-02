@@ -120,7 +120,7 @@ main{padding-block:28px 48px;padding-left:max(28px, env(safe-area-inset-left,0px
 
 /* Calendario */
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.filters select,.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.filters select,.btn{text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
@@ -209,3 +209,6 @@ th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--fg
 
 .nav a.activo{background:var(--accent-soft);color:var(--accent)}
 .vacio{padding:40px;text-align:center;color:var(--fg-2)}
+.tabs a{padding:10px 12px;color:var(--fg-2);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap;text-decoration:none}
+.tabs a:hover{color:var(--fg)}
+.tabs a[aria-current="page"]{color:var(--accent);border-color:var(--accent)}
