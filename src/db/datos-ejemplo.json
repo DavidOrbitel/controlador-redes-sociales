@@ -1,0 +1,942 @@
+[
+ {
+  "id": "hornos-lucia",
+  "nombre": "Hornos Lucía",
+  "sector": "Panadería artesana · 3 tiendas en Valencia",
+  "color": "#b4531f",
+  "resp": "Laura",
+  "marca": {
+   "colores": [
+    [
+     "Trigo",
+     "#e8c27a"
+    ],
+    [
+     "Horno",
+     "#b4531f"
+    ],
+    [
+     "Harina",
+     "#f7f1e6"
+    ],
+    [
+     "Carbón",
+     "#2b2420"
+    ]
+   ],
+   "tipos": [
+    "Recoleta (titulares)",
+    "Work Sans (textos)"
+   ],
+   "tono": "Cercano, cálido y de barrio. Hablamos de tú. Orgullo por el oficio y la masa madre.",
+   "si": [
+    "Fotos con luz natural y manos trabajando la masa",
+    "Nombrar a las personas del obrador",
+    "Horarios de hornadas en stories"
+   ],
+   "no": [
+    "Fotos de stock",
+    "Descuentos agresivos o lenguaje de “oferta”",
+    "Emojis en exceso (máx. 2 por copy)"
+   ],
+   "archivos": [
+    "Manual de marca 2026.pdf",
+    "Logos y variantes.zip"
+   ]
+  },
+  "briefing": {
+   "publico": "Familias y jóvenes profesionales de 25–55 años en Valencia ciudad que valoran el producto local.",
+   "valor": "Pan de masa madre hecho cada mañana en el barrio, sin aditivos.",
+   "competencia": "Cadenas de panadería congelada y supermercados con horno propio.",
+   "objetivos": "Llenar las tiendas entre semana y lanzar los pedidos online de Navidad.",
+   "restricciones": "El cliente aprueba todo contenido con precios. No mencionar a la competencia.",
+   "contacto": "Lucía Ferrer (propietaria) · aprueba en 48 h"
+  },
+  "embudo": [
+   {
+    "obj": "Que nos conozcan en el barrio",
+    "kpi": "Alcance local",
+    "redes": [
+     "IG",
+     "TT"
+    ],
+    "tipos": "Reels del obrador, tendencias",
+    "meta": 35
+   },
+   {
+    "obj": "Que confíen en la calidad",
+    "kpi": "Guardados y comentarios",
+    "redes": [
+     "IG",
+     "FB"
+    ],
+    "tipos": "Carruseles de proceso, opiniones",
+    "meta": 30
+   },
+   {
+    "obj": "Que hagan pedido",
+    "kpi": "Pedidos web desde RRSS",
+    "redes": [
+     "IG",
+     "FB"
+    ],
+    "tipos": "Stories con enlace, novedades",
+    "meta": 25
+   },
+   {
+    "obj": "Que vuelvan y recomienden",
+    "kpi": "Menciones y UGC",
+    "redes": [
+     "IG"
+    ],
+    "tipos": "Repost de clientes, sorteos",
+    "meta": 10
+   }
+  ],
+  "estrategia": {
+   "trim": "T4 2026",
+   "objetivos": [
+    [
+     "Pedidos online desde redes",
+     62,
+     100,
+     "pedidos"
+    ],
+    [
+     "Seguidores en Instagram",
+     8420,
+     9000,
+     "seguidores"
+    ],
+    [
+     "Engagement medio en IG",
+     4.1,
+     5,
+     "%"
+    ]
+   ],
+   "pilares": [
+    "El obrador por dentro",
+    "Producto de temporada",
+    "Gente del barrio",
+    "Recetas con nuestro pan"
+   ]
+  },
+  "temas": [
+   "Roscón de Reyes: abrimos reservas",
+   "Así nace una hogaza de masa madre",
+   "Conoce a Pepe, 30 años en el horno",
+   "Tostada de temporada con calabaza",
+   "Horario especial del puente",
+   "Cliente del mes: la familia Soler",
+   "Panettone artesano, edición limitada",
+   "Por qué fermentamos 24 horas"
+  ],
+  "cuentas": [
+   {
+    "red": "IG",
+    "user": "@hornoslucia",
+    "freq": 4,
+    "plan": 4,
+    "venc": 0,
+    "aprob": 1,
+    "seg": 8420
+   },
+   {
+    "red": "FB",
+    "user": "Hornos Lucía",
+    "freq": 2,
+    "plan": 2,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 3150
+   },
+   {
+    "red": "TT",
+    "user": "@hornoslucia",
+    "freq": 3,
+    "plan": 1,
+    "venc": 1,
+    "aprob": 0,
+    "seg": 2210
+   }
+  ]
+ },
+ {
+  "id": "clinica-sonrie",
+  "nombre": "Clínica Sonríe",
+  "sector": "Clínica dental · Madrid",
+  "color": "#1f7a8c",
+  "resp": "Marc",
+  "marca": {
+   "colores": [
+    [
+     "Menta",
+     "#7fd1c7"
+    ],
+    [
+     "Azul clínica",
+     "#1f7a8c"
+    ],
+    [
+     "Blanco",
+     "#ffffff"
+    ],
+    [
+     "Grafito",
+     "#2f3a40"
+    ]
+   ],
+   "tipos": [
+    "Poppins (titulares)",
+    "Inter (textos)"
+   ],
+   "tono": "Profesional y tranquilizador. Explicamos sin tecnicismos y sin generar miedo.",
+   "si": [
+    "Antes/después solo con consentimiento firmado",
+    "Equipo médico con nombre y especialidad",
+    "Preguntas frecuentes en formato vídeo corto"
+   ],
+   "no": [
+    "Imágenes de sangre o instrumental agresivo",
+    "Prometer resultados",
+    "Precios en publicaciones orgánicas"
+   ],
+   "archivos": [
+    "Guía de estilo Sonríe.pdf"
+   ]
+  },
+  "briefing": {
+   "publico": "Adultos de 30–60 años y padres con hijos en edad de ortodoncia, zona Chamberí.",
+   "valor": "Primera visita gratuita y financiación sin intereses.",
+   "competencia": "Franquicias dentales low-cost.",
+   "objetivos": "Aumentar primeras visitas de ortodoncia invisible.",
+   "restricciones": "Normativa de publicidad sanitaria: revisión legal de cada copy.",
+   "contacto": "Dra. Elena Ruiz · aprueba en 72 h"
+  },
+  "embudo": [
+   {
+    "obj": "Perder el miedo al dentista",
+    "kpi": "Reproducciones de vídeo",
+    "redes": [
+     "IG"
+    ],
+    "tipos": "Vídeos del equipo, curiosidades",
+    "meta": 30
+   },
+   {
+    "obj": "Entender los tratamientos",
+    "kpi": "Guardados",
+    "redes": [
+     "IG",
+     "FB"
+    ],
+    "tipos": "Carruseles explicativos",
+    "meta": 35
+   },
+   {
+    "obj": "Pedir primera visita",
+    "kpi": "Citas desde el formulario",
+    "redes": [
+     "FB"
+    ],
+    "tipos": "Testimonios, primera visita gratis",
+    "meta": 25
+   },
+   {
+    "obj": "Revisiones periódicas",
+    "kpi": "Pacientes recurrentes",
+    "redes": [
+     "FB"
+    ],
+    "tipos": "Recordatorios, consejos",
+    "meta": 10
+   }
+  ],
+  "estrategia": {
+   "trim": "T4 2026",
+   "objetivos": [
+    [
+     "Primeras visitas desde redes",
+     38,
+     60,
+     "citas"
+    ],
+    [
+     "Seguidores en Instagram",
+     5120,
+     5500,
+     "seguidores"
+    ],
+    [
+     "Engagement medio en IG",
+     3.2,
+     3.5,
+     "%"
+    ]
+   ],
+   "pilares": [
+    "Conoce al equipo",
+    "Mitos dentales",
+    "Ortodoncia invisible",
+    "Consejos de higiene"
+   ]
+  },
+  "temas": [
+   "¿Duele la ortodoncia invisible?",
+   "Conoce a la Dra. Ruiz",
+   "Mito: el blanqueamiento daña el esmalte",
+   "Cómo elegir cepillo para niños",
+   "Testimonio: la sonrisa de Carmen",
+   "3 hábitos que dañan tus dientes"
+  ],
+  "cuentas": [
+   {
+    "red": "IG",
+    "user": "@clinicasonrie",
+    "freq": 3,
+    "plan": 3,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 5120
+   },
+   {
+    "red": "FB",
+    "user": "Clínica Sonríe",
+    "freq": 2,
+    "plan": 2,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 2890
+   }
+  ]
+ },
+ {
+  "id": "costa-norte",
+  "nombre": "Costa Norte",
+  "sector": "Inmobiliaria · Costa de Cantabria",
+  "color": "#234a7a",
+  "resp": "Ana",
+  "marca": {
+   "colores": [
+    [
+     "Mar",
+     "#234a7a"
+    ],
+    [
+     "Arena",
+     "#e6d8bd"
+    ],
+    [
+     "Niebla",
+     "#dfe5ea"
+    ],
+    [
+     "Pizarra",
+     "#33393f"
+    ]
+   ],
+   "tipos": [
+    "Playfair Display (titulares)",
+    "Lato (textos)"
+   ],
+   "tono": "Sereno y aspiracional. Vendemos un estilo de vida, no metros cuadrados.",
+   "si": [
+    "Fotografía profesional y vídeo con dron",
+    "Datos claros: m², habitaciones, distancia al mar",
+    "Historias de compradores"
+   ],
+   "no": [
+    "Fotos con el móvil",
+    "Mayúsculas y signos de exclamación",
+    "Publicar sin precio verificado"
+   ],
+   "archivos": [
+    "Brandbook Costa Norte.pdf",
+    "Plantillas de fichas.fig"
+   ]
+  },
+  "briefing": {
+   "publico": "Compradores de segunda residencia de Madrid y País Vasco, 40–65 años, y extranjeros.",
+   "valor": "Viviendas seleccionadas a menos de 10 minutos del mar, con gestión integral.",
+   "competencia": "Portales inmobiliarios y agencias locales.",
+   "objetivos": "Captar contactos cualificados para la temporada de primavera.",
+   "restricciones": "Cada inmueble requiere autorización del propietario.",
+   "contacto": "Iñigo Salas (gerente) · aprueba en 24 h"
+  },
+  "embudo": [
+   {
+    "obj": "Inspirar con el estilo de vida",
+    "kpi": "Alcance y reproducciones",
+    "redes": [
+     "IG",
+     "YT"
+    ],
+    "tipos": "Vídeos de la costa, rutas",
+    "meta": 30
+   },
+   {
+    "obj": "Mostrar inmuebles",
+    "kpi": "Clics a fichas",
+    "redes": [
+     "IG",
+     "FB"
+    ],
+    "tipos": "Fichas de inmueble, tours",
+    "meta": 35
+   },
+   {
+    "obj": "Generar contactos",
+    "kpi": "Formularios enviados",
+    "redes": [
+     "FB",
+     "LI"
+    ],
+    "tipos": "Anuncios, jornadas de puertas abiertas",
+    "meta": 25
+   },
+   {
+    "obj": "Referidos de compradores",
+    "kpi": "Contactos por recomendación",
+    "redes": [
+     "LI"
+    ],
+    "tipos": "Historias de compradores",
+    "meta": 10
+   }
+  ],
+  "estrategia": {
+   "trim": "T4 2026",
+   "objetivos": [
+    [
+     "Contactos cualificados",
+     41,
+     120,
+     "contactos"
+    ],
+    [
+     "Suscriptores en YouTube",
+     980,
+     1500,
+     "suscriptores"
+    ],
+    [
+     "Clics a fichas de inmueble",
+     2300,
+     4000,
+     "clics"
+    ]
+   ],
+   "pilares": [
+    "Vivir en la costa",
+    "Inmueble de la semana",
+    "Guías de compra",
+    "Compradores felices"
+   ]
+  },
+  "temas": [
+   "Casa con vistas en Comillas",
+   "Guía: comprar tu segunda residencia",
+   "Ruta de invierno por San Vicente",
+   "Inmueble de la semana: ático en Suances",
+   "Historia de los Müller",
+   "Tour en vídeo: villa en Liencres"
+  ],
+  "cuentas": [
+   {
+    "red": "IG",
+    "user": "@costanorte.home",
+    "freq": 3,
+    "plan": 1,
+    "venc": 1,
+    "aprob": 0,
+    "seg": 4310
+   },
+   {
+    "red": "FB",
+    "user": "Costa Norte Inmobiliaria",
+    "freq": 2,
+    "plan": 1,
+    "venc": 0,
+    "aprob": 1,
+    "seg": 6120
+   },
+   {
+    "red": "LI",
+    "user": "Costa Norte",
+    "freq": 1,
+    "plan": 0,
+    "venc": 1,
+    "aprob": 0,
+    "seg": 870
+   },
+   {
+    "red": "YT",
+    "user": "Costa Norte TV",
+    "freq": 1,
+    "plan": 1,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 980
+   }
+  ]
+ },
+ {
+  "id": "fuerza-urbana",
+  "nombre": "Fuerza Urbana",
+  "sector": "Gimnasio de entrenamiento funcional · Sevilla",
+  "color": "#c23a2b",
+  "resp": "Javi",
+  "marca": {
+   "colores": [
+    [
+     "Rojo",
+     "#c23a2b"
+    ],
+    [
+     "Negro",
+     "#151515"
+    ],
+    [
+     "Hormigón",
+     "#9a9a96"
+    ],
+    [
+     "Blanco",
+     "#ffffff"
+    ]
+   ],
+   "tipos": [
+    "Archivo Black (titulares)",
+    "Barlow (textos)"
+   ],
+   "tono": "Directo y motivador, con humor. Sin culpabilizar el cuerpo de nadie.",
+   "si": [
+    "Socios reales entrenando",
+    "Retos semanales",
+    "Clases en directo"
+   ],
+   "no": [
+    "Antes/después de pérdida de peso",
+    "Suplementos sin aval",
+    "Cuerpos “perfectos” de stock"
+   ],
+   "archivos": [
+    "Identidad FU.pdf"
+   ]
+  },
+  "briefing": {
+   "publico": "Personas de 20–45 años del centro de Sevilla que buscan entrenar en grupo.",
+   "valor": "Clases pequeñas con entrenador y comunidad.",
+   "competencia": "Cadenas low-cost 24 h.",
+   "objetivos": "Llenar las clases de 7:00 y de mediodía.",
+   "restricciones": "Socios con autorización de imagen.",
+   "contacto": "Rocío Vela (directora) · aprueba en 24 h"
+  },
+  "embudo": [
+   {
+    "obj": "Que nos vean entrenar",
+    "kpi": "Alcance",
+    "redes": [
+     "TT",
+     "IG"
+    ],
+    "tipos": "Reels de clases, retos",
+    "meta": 40
+   },
+   {
+    "obj": "Que quieran probar",
+    "kpi": "Mensajes directos",
+    "redes": [
+     "IG"
+    ],
+    "tipos": "Socios cuentan su experiencia",
+    "meta": 25
+   },
+   {
+    "obj": "Clase de prueba",
+    "kpi": "Reservas de prueba",
+    "redes": [
+     "IG"
+    ],
+    "tipos": "Promoción de clase gratis",
+    "meta": 25
+   },
+   {
+    "obj": "Comunidad",
+    "kpi": "Asistencia a eventos",
+    "redes": [
+     "IG"
+    ],
+    "tipos": "Eventos de socios",
+    "meta": 10
+   }
+  ],
+  "estrategia": {
+   "trim": "T4 2026",
+   "objetivos": [
+    [
+     "Clases de prueba reservadas",
+     74,
+     80,
+     "reservas"
+    ],
+    [
+     "Seguidores en TikTok",
+     11800,
+     12000,
+     "seguidores"
+    ],
+    [
+     "Engagement medio en IG",
+     6.2,
+     6,
+     "%"
+    ]
+   ],
+   "pilares": [
+    "Reto de la semana",
+    "Socios reales",
+    "Técnica en 30 segundos",
+    "Comunidad"
+   ]
+  },
+  "temas": [
+   "Reto: 100 burpees en diciembre",
+   "Técnica: peso muerto en 30 s",
+   "Socio del mes: Álvaro",
+   "Clase de 7:00, así empieza el día",
+   "Quedada solidaria de Navidad",
+   "¿Funcional o máquinas?"
+  ],
+  "cuentas": [
+   {
+    "red": "IG",
+    "user": "@fuerzaurbana",
+    "freq": 5,
+    "plan": 5,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 9640
+   },
+   {
+    "red": "TT",
+    "user": "@fuerzaurbana",
+    "freq": 4,
+    "plan": 4,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 11800
+   }
+  ]
+ },
+ {
+  "id": "vinas-del-alto",
+  "nombre": "Viñas del Alto",
+  "sector": "Bodega familiar · D.O. Ribera del Duero",
+  "color": "#6e2343",
+  "resp": "Laura",
+  "marca": {
+   "colores": [
+    [
+     "Tinto",
+     "#6e2343"
+    ],
+    [
+     "Barrica",
+     "#8a5a3c"
+    ],
+    [
+     "Piedra",
+     "#e9e3da"
+    ],
+    [
+     "Tinta",
+     "#1f1a1c"
+    ]
+   ],
+   "tipos": [
+    "Cormorant (titulares)",
+    "Source Sans (textos)"
+   ],
+   "tono": "Elegante y sin pretensiones. Contamos la tierra y la familia.",
+   "si": [
+    "El viñedo a lo largo del año",
+    "Maridajes sencillos",
+    "La familia Herrero"
+   ],
+   "no": [
+    "Consumo excesivo o asociado a conducción",
+    "Menores en imágenes",
+    "Lenguaje elitista"
+   ],
+   "archivos": [
+    "Manual de marca Viñas del Alto.pdf",
+    "Fichas de vinos 2026.pdf"
+   ]
+  },
+  "briefing": {
+   "publico": "Aficionados al vino de 30–65 años en España y compradores de regalo navideño.",
+   "valor": "Vino de pago propio con 4 generaciones de historia.",
+   "competencia": "Grandes bodegas de la D.O.",
+   "objetivos": "Vender lotes de Navidad en la tienda online y llenar las visitas de enoturismo.",
+   "restricciones": "Cumplir el código de autorregulación de bebidas alcohólicas.",
+   "contacto": "Marta Herrero · aprueba en 48 h"
+  },
+  "embudo": [
+   {
+    "obj": "Descubrir la bodega",
+    "kpi": "Alcance",
+    "redes": [
+     "IG"
+    ],
+    "tipos": "Viñedo, paisaje, temporada",
+    "meta": 30
+   },
+   {
+    "obj": "Conocer los vinos",
+    "kpi": "Guardados",
+    "redes": [
+     "IG",
+     "FB"
+    ],
+    "tipos": "Fichas de cata, maridajes",
+    "meta": 30
+   },
+   {
+    "obj": "Comprar o reservar visita",
+    "kpi": "Ventas online y reservas",
+    "redes": [
+     "IG",
+     "FB"
+    ],
+    "tipos": "Lotes de Navidad, visitas",
+    "meta": 30
+   },
+   {
+    "obj": "Club de vino",
+    "kpi": "Socios del club",
+    "redes": [
+     "LI",
+     "FB"
+    ],
+    "tipos": "Novedades del club",
+    "meta": 10
+   }
+  ],
+  "estrategia": {
+   "trim": "T4 2026",
+   "objetivos": [
+    [
+     "Lotes de Navidad vendidos online",
+     132,
+     250,
+     "lotes"
+    ],
+    [
+     "Reservas de enoturismo",
+     48,
+     60,
+     "reservas"
+    ],
+    [
+     "Seguidores en Instagram",
+     6900,
+     7500,
+     "seguidores"
+    ]
+   ],
+   "pilares": [
+    "La tierra",
+    "La familia",
+    "Maridajes",
+    "Visítanos"
+   ]
+  },
+  "temas": [
+   "Lote de Navidad: Crianza + Reserva",
+   "Maridaje: cordero asado y Reserva",
+   "La poda de invierno",
+   "Cuatro generaciones de Herrero",
+   "Visitas de diciembre: últimas plazas",
+   "Cata en directo con Marta"
+  ],
+  "cuentas": [
+   {
+    "red": "IG",
+    "user": "@vinasdelalto",
+    "freq": 3,
+    "plan": 2,
+    "venc": 0,
+    "aprob": 1,
+    "seg": 6900
+   },
+   {
+    "red": "FB",
+    "user": "Viñas del Alto",
+    "freq": 2,
+    "plan": 2,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 4020
+   },
+   {
+    "red": "LI",
+    "user": "Bodegas Viñas del Alto",
+    "freq": 1,
+    "plan": 1,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 1240
+   }
+  ]
+ },
+ {
+  "id": "asesoria-nunez",
+  "nombre": "Asesoría Núñez",
+  "sector": "Asesoría fiscal y laboral · Zaragoza",
+  "color": "#3f5d3a",
+  "resp": "Marc",
+  "marca": {
+   "colores": [
+    [
+     "Oliva",
+     "#3f5d3a"
+    ],
+    [
+     "Papel",
+     "#f3f1ea"
+    ],
+    [
+     "Tinta",
+     "#232323"
+    ],
+    [
+     "Ocre",
+     "#c79a3b"
+    ]
+   ],
+   "tipos": [
+    "IBM Plex Serif (titulares)",
+    "IBM Plex Sans (textos)"
+   ],
+   "tono": "Claro y útil. Traducimos la normativa a decisiones concretas.",
+   "si": [
+    "Calendario fiscal",
+    "Casos prácticos de autónomos",
+    "Plazos con fecha exacta"
+   ],
+   "no": [
+    "Consejo fiscal personalizado en comentarios",
+    "Humor sobre Hacienda",
+    "Datos de clientes"
+   ],
+   "archivos": [
+    "Identidad Núñez.pdf"
+   ]
+  },
+  "briefing": {
+   "publico": "Autónomos y pymes de Aragón.",
+   "valor": "Un asesor asignado que responde en 24 h.",
+   "competencia": "Gestorías online.",
+   "objetivos": "Captar autónomos antes de la campaña de renta.",
+   "restricciones": "Revisión técnica de cada contenido fiscal.",
+   "contacto": "Pedro Núñez · aprueba en 24 h"
+  },
+  "embudo": [
+   {
+    "obj": "Ser referencia útil",
+    "kpi": "Alcance en LinkedIn",
+    "redes": [
+     "LI"
+    ],
+    "tipos": "Calendario fiscal, novedades",
+    "meta": 35
+   },
+   {
+    "obj": "Demostrar experiencia",
+    "kpi": "Guardados y compartidos",
+    "redes": [
+     "LI",
+     "FB"
+    ],
+    "tipos": "Casos prácticos",
+    "meta": 35
+   },
+   {
+    "obj": "Pedir consulta",
+    "kpi": "Consultas desde redes",
+    "redes": [
+     "LI"
+    ],
+    "tipos": "Webinars, consulta gratuita",
+    "meta": 20
+   },
+   {
+    "obj": "Fidelizar clientes",
+    "kpi": "Renovaciones",
+    "redes": [
+     "FB"
+    ],
+    "tipos": "Recordatorios de plazos",
+    "meta": 10
+   }
+  ],
+  "estrategia": {
+   "trim": "T4 2026",
+   "objetivos": [
+    [
+     "Consultas desde redes",
+     19,
+     30,
+     "consultas"
+    ],
+    [
+     "Seguidores en LinkedIn",
+     2150,
+     2500,
+     "seguidores"
+    ],
+    [
+     "Asistentes al webinar de renta",
+     0,
+     80,
+     "asistentes"
+    ]
+   ],
+   "pilares": [
+    "Calendario fiscal",
+    "Casos prácticos",
+    "Novedades normativas",
+    "El equipo"
+   ]
+  },
+  "temas": [
+   "Modelo 303: plazo del 4T",
+   "Caso: autónomo que factura a la UE",
+   "Novedades del IRPF 2027",
+   "Webinar: prepara tu renta",
+   "Conoce a nuestro equipo laboral"
+  ],
+  "cuentas": [
+   {
+    "red": "LI",
+    "user": "Asesoría Núñez",
+    "freq": 2,
+    "plan": 1,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 2150
+   },
+   {
+    "red": "FB",
+    "user": "Asesoría Núñez",
+    "freq": 1,
+    "plan": 1,
+    "venc": 0,
+    "aprob": 0,
+    "seg": 780
+   }
+  ]
+ }
+]

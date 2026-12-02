@@ -3,8 +3,13 @@
 ## Fase 0 · Prototipo de interfaz ✅
 Prototipo navegable con datos de ejemplo (`prototipo/index.html`). Pendiente de validar con el equipo.
 
-## Fase 1 · Base de la aplicación
-- Proyecto Next.js + Supabase, login del equipo, roles (admin / gestor / diseño).
+## Fase 1 · Base de la aplicación (en curso)
+- ✅ Next.js + PostgreSQL + Docker Compose, modelo de datos completo, migraciones y datos de ejemplo.
+- ✅ Reglas del semáforo con pruebas automáticas.
+- ✅ Panel general leyendo de la base de datos.
+- ⬜ Calendario, ficha de cliente (7 pestañas) y "Mis tareas".
+- ⬜ Formularios para crear y editar clientes, cuentas y publicaciones.
+- ⬜ Login del equipo y roles (admin / gestor / diseño).
 - Modelo de datos: clientes, cuentas, publicaciones, identidad de marca, briefing, embudo, estrategia, métricas.
 - Panel general, calendario, ficha de cliente y "Mis tareas" con datos reales introducidos a mano.
 - Importar los clientes actuales (briefings, manuales de marca, embudos).
