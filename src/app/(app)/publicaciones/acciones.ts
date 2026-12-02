@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema as s } from "@/db";
 import { ESTADOS, type EstadoPublicacion } from "@/lib/dominio";
+import { requiereUsuario, registrar } from "@/lib/sesion";
 import { texto, opcional, entero, esFecha, conErrores, ErrorFormulario, type EstadoFormulario } from "@/lib/formularios";
 
 function leer(fd: FormData) {
@@ -30,9 +31,11 @@ const volverA = (fd: FormData) => {
 };
 
 export async function crearPublicacion(_: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  const yo = await requiereUsuario();
   const r = await conErrores(async () => {
     const d = leer(fd);
-    await db.insert(s.publicaciones).values({ ...d, publicadaEn: d.estado === "publicada" ? new Date() : null });
+    const [n] = await db.insert(s.publicaciones).values({ ...d, publicadaEn: d.estado === "publicada" ? new Date() : null, actualizadaPorId: yo.id, actualizadaEn: new Date() }).returning();
+    await registrar(yo.id, "crear publicación", { publicacionId: n.id, detalle: d.titulo });
   });
   if (r.error) return r;
   revalidatePath("/", "layout");
@@ -40,12 +43,14 @@ export async function crearPublicacion(_: EstadoFormulario, fd: FormData): Promi
 }
 
 export async function guardarPublicacion(id: number, _: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  const yo = await requiereUsuario();
   const r = await conErrores(async () => {
     const d = leer(fd);
     const [antes] = await db.select().from(s.publicaciones).where(eq(s.publicaciones.id, id));
     if (!antes) throw new ErrorFormulario("Esta publicación ya no existe.");
     const publicadaEn = d.estado === "publicada" ? (antes.publicadaEn ?? new Date()) : null;
-    await db.update(s.publicaciones).set({ ...d, publicadaEn }).where(eq(s.publicaciones.id, id));
+    await db.update(s.publicaciones).set({ ...d, publicadaEn, actualizadaPorId: yo.id, actualizadaEn: new Date() }).where(eq(s.publicaciones.id, id));
+    await registrar(yo.id, "editar publicación", { publicacionId: id, detalle: d.titulo });
   });
   if (r.error) return r;
   revalidatePath("/", "layout");
@@ -53,7 +58,9 @@ export async function guardarPublicacion(id: number, _: EstadoFormulario, fd: Fo
 }
 
 export async function borrarPublicacion(id: number, volver: string) {
-  await db.delete(s.publicaciones).where(eq(s.publicaciones.id, id));
+  const yo = await requiereUsuario();
+  const [p] = await db.delete(s.publicaciones).where(eq(s.publicaciones.id, id)).returning();
+  if (p) await registrar(yo.id, "borrar publicación", { detalle: p.titulo });
   revalidatePath("/", "layout");
   redirect(volver.startsWith("/") && !volver.startsWith("//") ? volver : "/calendario");
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
+import { requiereUsuario } from "@/lib/sesion";
 import { ETAPAS, REDES } from "@/lib/dominio";
 import { Formulario, FilasRepetibles, BotonConfirmar } from "@/components/Formulario";
 import { CamposBasicos } from "@/components/CamposCliente";
@@ -14,6 +15,7 @@ export default async function EditarCliente({ params, searchParams }: {
 }) {
   const { slug } = await params;
   const q = await searchParams;
+  const yo = await requiereUsuario();
   const [c] = await db.select().from(s.clientes).where(and(eq(s.clientes.slug, slug), eq(s.clientes.activo, true)));
   if (!c) notFound();
   const [personas, [marca], [briefing], embudo, [estrategia], cuentas, archivos] = await Promise.all([
@@ -144,11 +146,13 @@ export default async function EditarCliente({ params, searchParams }: {
         </Formulario>
       </section>
 
-      <section className="panel">
-        <h2>Archivar cliente</h2>
-        <p style={{ margin: 0, color: "var(--fg-2)" }}>Desaparece del panel y del calendario. Sus datos se conservan.</p>
-        <div><BotonConfirmar accion={archivarCliente.bind(null, c.id)} texto="Archivar" pregunta={`¿Archivar ${c.nombre}?`} /></div>
-      </section>
+      {yo.rol === "admin" && (
+        <section className="panel">
+          <h2>Archivar cliente</h2>
+          <p style={{ margin: 0, color: "var(--fg-2)" }}>Desaparece del panel y del calendario. Sus datos se conservan.</p>
+          <div><BotonConfirmar accion={archivarCliente.bind(null, c.id)} texto="Archivar" pregunta={`¿Archivar ${c.nombre}?`} /></div>
+        </section>
+      )}
     </>
   );
 }

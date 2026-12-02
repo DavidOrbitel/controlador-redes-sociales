@@ -9,7 +9,7 @@ Prototipo navegable con datos de ejemplo (`prototipo/index.html`). Pendiente de 
 - ✅ Panel general leyendo de la base de datos.
 - ✅ Calendario semanal con filtros, ficha de cliente (7 pestañas) y "Mis tareas" con cambio de estado.
 - ✅ Formularios: alta y edición de clientes (marca, briefing, embudo, estrategia), redes sociales, publicaciones y subida de archivos.
-- ⬜ Login del equipo y roles (admin / gestor / diseño).
+- ✅ Inicio de sesión con email y contraseña, roles (admin / gestor / diseño), gestión del equipo, perfil y registro de actividad.
 - Modelo de datos: clientes, cuentas, publicaciones, identidad de marca, briefing, embudo, estrategia, métricas.
 - Panel general, calendario, ficha de cliente y "Mis tareas" con datos reales introducidos a mano.
 - Importar los clientes actuales (briefings, manuales de marca, embudos).

@@ -5,12 +5,14 @@ import { hoyISO, sumarDias, diasEntre, fechaCorta } from "@/lib/fechas";
 import { EstadoPublicacionChip } from "@/components/Estado";
 import { FiltroURL } from "@/components/Filtros";
 import { avanzarEstado } from "../acciones";
+import { requiereUsuario } from "@/lib/sesion";
 
 export default async function Tareas({ searchParams }: { searchParams: Promise<{ persona?: string }> }) {
   const q = await searchParams;
+  const yo = await requiereUsuario();
   const hoy = hoyISO();
   const { personas, clientes, publicaciones } = await cargarPublicaciones(sumarDias(hoy, -60), sumarDias(hoy, 6));
-  const persona = q.persona ?? personas[0]?.nombre ?? "";
+  const persona = q.persona ?? yo.nombre;
   const clientePorId = new Map(clientes.map((c) => [c.id, c]));
   const mias = publicaciones.filter((p) => p.responsable === persona && p.estado !== "publicada" && clientePorId.has(p.clienteId));
   const grupos: [string, typeof mias][] = [
@@ -23,9 +25,9 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
     <>
       <div className="head">
         <div><div className="eyebrow">{fechaCorta(hoy)}</div><h1>Mis tareas</h1>
-          <p>{mias.length} publicaciones a cargo de {persona} hasta dentro de 7 días</p></div>
+          <p>{mias.length} publicaciones a cargo de {persona === yo.nombre ? "ti" : persona} hasta dentro de 7 días</p></div>
         <div className="filters"><label htmlFor="filtro-persona" style={{ color: "var(--fg-2)" }}>Ver como</label>
-          <FiltroURL nombre="persona" etiqueta="Elige persona" opciones={personas.map((p) => [p.nombre, p.nombre])} /></div>
+          <FiltroURL nombre="persona" etiqueta="Elige persona" porDefecto={yo.nombre} opciones={personas.map((p) => [p.nombre, p.nombre])} /></div>
       </div>
       {grupos.map(([titulo, ps]) => (
         <section className="panel" key={titulo}>

@@ -3,8 +3,10 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { db, schema as s } from "@/db";
 import { CARPETA_ARCHIVOS, tipoMime } from "@/lib/archivos";
+import { usuarioActual } from "@/lib/sesion";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string; nombre: string }> }) {
+  if (!(await usuarioActual())) return new Response("Inicia sesión para ver este archivo", { status: 401 });
   const { id, nombre } = await params;
   const [a] = await db.select().from(s.archivos).where(eq(s.archivos.id, Number(id)));
   const nombreDisco = path.basename(nombre);

@@ -11,6 +11,7 @@ import {
   texto, opcional, lineas, todos, entero, numero, esColor, aSlug, conErrores, ErrorFormulario, type EstadoFormulario,
 } from "@/lib/formularios";
 import { CARPETA_ARCHIVOS, TAMANO_MAXIMO } from "@/lib/archivos";
+import { requiereUsuario, requiereAdmin, registrar } from "@/lib/sesion";
 
 async function slugLibre(nombre: string, excluirId?: number) {
   const base = aSlug(nombre);
@@ -37,12 +38,14 @@ function leerDatosBasicos(fd: FormData) {
 }
 
 export async function crearCliente(_: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  const yo = await requiereUsuario();
   let slug = "";
   const r = await conErrores(async () => {
     const datos = leerDatosBasicos(fd);
     slug = await slugLibre(datos.nombre);
     await db.transaction(async (tx) => {
       const [c] = await tx.insert(s.clientes).values({ ...datos, slug }).returning();
+      await tx.insert(s.actividad).values({ personaId: yo.id, accion: "crear cliente", detalle: datos.nombre, clienteId: c.id });
       await tx.insert(s.identidadesMarca).values({ clienteId: c.id });
       await tx.insert(s.briefings).values({ clienteId: c.id });
       await tx.insert(s.etapasEmbudo).values([1, 2, 3, 4].map((etapa) => ({ clienteId: c.id, etapa, repartoObjetivo: [35, 30, 25, 10][etapa - 1] })));
@@ -55,6 +58,7 @@ export async function crearCliente(_: EstadoFormulario, fd: FormData): Promise<E
 
 /** Guarda la ficha completa: datos básicos, identidad, briefing, embudo y estrategia. */
 export async function guardarCliente(id: number, _: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  const yo = await requiereUsuario();
   let slug = "";
   const r = await conErrores(async () => {
     const datos = leerDatosBasicos(fd);
@@ -112,6 +116,7 @@ export async function guardarCliente(id: number, _: EstadoFormulario, fd: FormDa
         : (await tx.insert(s.estrategias).values({ clienteId: id, periodo, pilares }).returning())[0].id;
       await tx.delete(s.objetivos).where(eq(s.objetivos.estrategiaId, estrategiaId));
       if (objetivos.length) await tx.insert(s.objetivos).values(objetivos.map((o) => ({ ...o, estrategiaId })));
+      await tx.insert(s.actividad).values({ personaId: yo.id, accion: "editar ficha", detalle: datos.nombre, clienteId: id });
     });
     return { ok: "Cambios guardados." };
   });
@@ -121,7 +126,9 @@ export async function guardarCliente(id: number, _: EstadoFormulario, fd: FormDa
 }
 
 export async function archivarCliente(id: number) {
+  const yo = await requiereAdmin();
   await db.update(s.clientes).set({ activo: false }).where(eq(s.clientes.id, id));
+  await registrar(yo.id, "archivar cliente", { clienteId: id });
   revalidatePath("/", "layout");
   redirect("/");
 }
@@ -139,6 +146,7 @@ function leerCuenta(fd: FormData) {
 }
 
 export async function crearCuenta(clienteId: number, slug: string, _: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  const yo = await requiereUsuario();
   const r = await conErrores(async () => {
     const datos = leerCuenta(fd);
     const [existe] = await db.select().from(s.cuentas).where(and(eq(s.cuentas.clienteId, clienteId), eq(s.cuentas.red, datos.red)));
@@ -148,6 +156,7 @@ export async function crearCuenta(clienteId: number, slug: string, _: EstadoForm
     } else {
       await db.insert(s.cuentas).values({ clienteId, ...datos });
     }
+    await registrar(yo.id, "añadir red", { clienteId, detalle: `${REDES[datos.red]} ${datos.usuario}` });
     return { ok: `Cuenta de ${REDES[datos.red]} añadida.` };
   });
   if (!r.error) revalidatePath(`/clientes/${slug}`, "layout");
@@ -155,9 +164,11 @@ export async function crearCuenta(clienteId: number, slug: string, _: EstadoForm
 }
 
 export async function actualizarCuenta(id: number, slug: string, _: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  const yo = await requiereUsuario();
   const r = await conErrores(async () => {
     const { usuario, frecuenciaSemanal } = leerCuenta(fd);
     await db.update(s.cuentas).set({ usuario, frecuenciaSemanal }).where(eq(s.cuentas.id, id));
+    await registrar(yo.id, "editar red", { detalle: `${usuario}, ${frecuenciaSemanal}/semana` });
     return { ok: "Guardado." };
   });
   if (!r.error) revalidatePath("/", "layout");
@@ -166,13 +177,16 @@ export async function actualizarCuenta(id: number, slug: string, _: EstadoFormul
 
 /** Desactiva la cuenta (no borra su historial de publicaciones ni métricas). */
 export async function desactivarCuenta(id: number) {
-  await db.update(s.cuentas).set({ activa: false }).where(eq(s.cuentas.id, id));
+  const yo = await requiereUsuario();
+  const [cta] = await db.update(s.cuentas).set({ activa: false }).where(eq(s.cuentas.id, id)).returning();
+  if (cta) await registrar(yo.id, "quitar red", { clienteId: cta.clienteId, detalle: cta.usuario });
   revalidatePath("/", "layout");
 }
 
 // ---------- Archivos ----------
 
 export async function subirArchivo(clienteId: number, _: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
+  const yo = await requiereUsuario();
   const r = await conErrores(async () => {
     const archivo = fd.get("archivo");
     if (!(archivo instanceof File) || archivo.size === 0) throw new ErrorFormulario("Elige un archivo.");
@@ -185,6 +199,7 @@ export async function subirArchivo(clienteId: number, _: EstadoFormulario, fd: F
       clienteId, nombre: archivo.name.slice(0, 200), categoria: texto(fd, "categoria") || "marca", url: null,
     }).returning();
     await db.update(s.archivos).set({ url: `/archivos/${a.id}/${nombreDisco}` }).where(eq(s.archivos.id, a.id));
+    await registrar(yo.id, "subir archivo", { clienteId, detalle: archivo.name });
     return { ok: `«${archivo.name}» subido.` };
   });
   if (!r.error) revalidatePath("/", "layout");
@@ -192,8 +207,10 @@ export async function subirArchivo(clienteId: number, _: EstadoFormulario, fd: F
 }
 
 export async function borrarArchivo(id: number) {
+  const yo = await requiereUsuario();
   const [a] = await db.delete(s.archivos).where(eq(s.archivos.id, id)).returning();
   const nombreDisco = a?.url?.split("/").pop();
+  if (a) await registrar(yo.id, "borrar archivo", { clienteId: a.clienteId, detalle: a.nombre });
   if (nombreDisco) await unlink(path.join(CARPETA_ARCHIVOS, path.basename(nombreDisco))).catch(() => {});
   revalidatePath("/", "layout");
 }

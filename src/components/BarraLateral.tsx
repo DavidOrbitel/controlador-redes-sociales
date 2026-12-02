@@ -3,10 +3,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Semaforo } from "@/lib/dominio";
 import { SEMAFORO_TXT } from "@/lib/dominio";
+import { salir } from "@/app/(publico)/acciones";
 
-type Props = { clientes: { slug: string; nombre: string; semaforo: Semaforo }[]; cuentasEnRojo: number };
+type Props = {
+  clientes: { slug: string; nombre: string; semaforo: Semaforo }[];
+  cuentasEnRojo: number;
+  usuario: { nombre: string; rol: string };
+};
 
-export function BarraLateral({ clientes, cuentasEnRojo }: Props) {
+export function BarraLateral({ clientes, cuentasEnRojo, usuario }: Props) {
   const ruta = usePathname();
   const enlace = (href: string, texto: string, contador = 0) => (
     <Link href={href} className={ruta === href ? "activo" : undefined} aria-current={ruta === href ? "page" : undefined}>
@@ -21,6 +26,7 @@ export function BarraLateral({ clientes, cuentasEnRojo }: Props) {
         {enlace("/", "Panel general", cuentasEnRojo)}
         {enlace("/calendario", "Calendario")}
         {enlace("/tareas", "Mis tareas")}
+        {usuario.rol === "admin" && enlace("/equipo", "Equipo")}
       </nav>
       <div className="clients-wrap">
         <div className="side-label">Clientes</div>
@@ -35,6 +41,10 @@ export function BarraLateral({ clientes, cuentasEnRojo }: Props) {
           })}
         </nav>
         <Link href="/clientes/nuevo" className="btn" style={{ marginTop: 8, width: "100%" }}>+ Nuevo cliente</Link>
+      </div>
+      <div className="usuario">
+        <Link href="/perfil" className={ruta === "/perfil" ? "activo" : undefined}>{usuario.nombre}</Link>
+        <form action={salir}><button className="btn" type="submit">Salir</button></form>
       </div>
     </aside>
   );

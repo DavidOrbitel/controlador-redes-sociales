@@ -15,7 +15,30 @@ export const personas = pgTable("personas", {
   email: text("email").unique(),
   rol: rolEnum("rol").notNull().default("gestor"),
   telegramChatId: text("telegram_chat_id"),
+  /** Hash scrypt de la contraseña. Sin contraseña la persona no puede entrar en la app. */
+  claveHash: text("clave_hash"),
+  activo: boolean("activo").notNull().default(true),
+  ultimoAcceso: timestamp("ultimo_acceso", { withTimezone: true }),
 });
+
+/** Sesiones abiertas. Se guarda el hash del token, nunca el token. */
+export const sesiones = pgTable("sesiones", {
+  id: text("id").primaryKey(),
+  personaId: integer("persona_id").notNull().references(() => personas.id, { onDelete: "cascade" }),
+  expira: timestamp("expira", { withTimezone: true }).notNull(),
+  creada: timestamp("creada", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Registro de quién hizo qué (también servirá para los avisos de Telegram). */
+export const actividad = pgTable("actividad", {
+  id: serial("id").primaryKey(),
+  personaId: integer("persona_id").references(() => personas.id, { onDelete: "set null" }),
+  accion: text("accion").notNull(),
+  detalle: text("detalle").notNull().default(""),
+  clienteId: integer("cliente_id").references(() => clientes.id, { onDelete: "cascade" }),
+  publicacionId: integer("publicacion_id"),
+  fecha: timestamp("fecha", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("actividad_fecha_idx").on(t.fecha)]);
 
 export const clientes = pgTable("clientes", {
   id: serial("id").primaryKey(),
@@ -113,6 +136,8 @@ export const publicaciones = pgTable("publicaciones", {
   enlacePublicado: text("enlace_publicado"),
   idExterno: text("id_externo"),
   publicadaEn: timestamp("publicada_en", { withTimezone: true }),
+  actualizadaPorId: integer("actualizada_por_id").references(() => personas.id, { onDelete: "set null" }),
+  actualizadaEn: timestamp("actualizada_en", { withTimezone: true }),
 }, (t) => [index("publicaciones_fecha_idx").on(t.fecha), index("publicaciones_cuenta_idx").on(t.cuentaId)]);
 
 /** Foto de métricas de una cuenta en una fecha (cargada a mano o desde la API de la red). */
