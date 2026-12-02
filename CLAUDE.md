@@ -35,6 +35,17 @@ de las redes sociales que gestionamos para cada cliente.
   Estrategia · Calendario · Métricas. Todo lo del cliente en un solo sitio.
 - **Mis tareas**: lo que me toca a mí hoy/esta semana.
 
+- **Informes PDF**: por cliente y rango de fechas libre (semanal, mensual o personalizado),
+  con la imagen del cliente, para enviar a la persona de contacto de cada empresa.
+
+## Integraciones
+- **Meta (Facebook + Instagram)**: vía Graph API, desde el portfolio comercial de Orbitel,
+  que ya contiene todos los clientes. Token de *usuario del sistema*. Fase 1: solo lectura
+  (métricas, publicaciones hechas, programadas de FB).
+- **Telegram**: bot que avisa al equipo (publicación confirmada, publicación no detectada,
+  vencidas, aprobaciones pendientes, cambio de semáforo, resumen diario) y responde a consultas.
+- Más adelante: LinkedIn, TikTok, YouTube.
+
 ## Reglas del semáforo (a validar)
 - Verde: calendario cubierto ≥ 100 % de la frecuencia objetivo los próximos 7 días y sin retrasos.
 - Ámbar: cubierto 50–99 % o algún post pendiente de aprobación a < 48 h.
@@ -42,4 +53,5 @@ de las redes sociales que gestionamos para cada cliente.
 
 ## Convenciones
 - Idioma de la interfaz y del código de dominio: español.
-- Decisiones técnicas: ver `docs/decisiones.md` (pendiente).
+- Decisiones técnicas: ver `docs/decisiones.md`. Plan por fases: `docs/hoja-de-ruta.md`.
+- Prototipo de interfaz (datos de ejemplo): `prototipo/index.html`.
